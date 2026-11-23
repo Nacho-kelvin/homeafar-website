@@ -1,0 +1,15 @@
+{
+  "name": "homeafar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HomeAFar website: prebuilt static site with a Vercel serverless form endpoint.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "start": "node dev-server.mjs",
+    "test": "node --test scripts/check.test.mjs",
+    "set-site-url": "node scripts/set-site-url.mjs"
+  }
+}
