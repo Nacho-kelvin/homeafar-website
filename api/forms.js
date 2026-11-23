@@ -1,7 +1,8 @@
 // Receives the site's forms (contact, volunteer, partner, membership,
 // newsletter, event_registration), saves each submission to Supabase (when
-// configured) and emails it through Resend (when configured). A submission counts
-// as received if EITHER of the two succeeds.
+// configured) and emails it through Resend (when configured). Membership
+// applications count as received only after they are saved for the admin dashboard.
+// Other forms count as received if EITHER the database save or email succeeds.
 //
 // Environment variables (Vercel > Project > Settings > Environment Variables):
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY   save submissions for the admin dashboard
@@ -141,6 +142,13 @@ module.exports = async function handler(req, res) {
     } catch (e) {
       console.error('Form delivery failed', e && e.message);
     }
+  }
+
+  // Never report a membership application as accepted unless it is in the table
+  // consumed by /admin/membership. Previously a successful Resend email could mask
+  // a failed Supabase insert, leaving the applicant with a false success message.
+  if (form === 'membership' && !saved) {
+    return res.status(502).json({ ok: false, error: 'membership_not_saved' });
   }
 
   if (saved || sent) return res.status(200).json({ ok: true });
