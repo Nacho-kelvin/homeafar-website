@@ -395,8 +395,8 @@
       history.replaceState(null, '', location.pathname + (s ? '?' + s : ''));
     }
 
-    async function load() {
-      results.innerHTML = SKEL_TABLE;
+    async function load(silent = false) {
+      if (!silent) results.innerHTML = SKEL_TABLE;
       syncUrl();
       let res;
       try { res = await rest(c.table, { q: buildQuery(PAGE, st.page * PAGE), count: true }); } catch (e) {
@@ -448,6 +448,10 @@
     const ctx = { load, buildQuery, state: st, main, params: P };
     if (c.wire) c.wire(ctx);
     await load();
+    const poll = setInterval(() => {
+      if (stale(my)) return clearInterval(poll);
+      if (!document.hidden) { load(true); refreshBadges(); }
+    }, 10000);
   }
 
   /* ---------- inbox sections (messages, applications, enquiries, registrations) ---------- */
@@ -911,7 +915,7 @@
       if (admin) {
         Object.assign(jobs, {
           msgs: countOf('contact_messages'), unread: countOf('contact_messages', 'is_read=eq.false'),
-          mem: countOf('membership_applications'), vol: countOf('volunteer_applications'),
+          mem: countOf('membership_applications'), vol: countOf('volunteer_applications'), par: countOf('partnership_enquiries'),
           subs: countOf('newsletter_subscribers', 'status=eq.subscribed'),
           memBy: statusCounts('membership_applications', ['pending', 'approved', 'rejected']),
           volBy: statusCounts('volunteer_applications', ['pending', 'approved', 'rejected']),
@@ -932,6 +936,7 @@
         stat('/admin/messages?status=unread', n('unread'), 'Unread messages', 'Need a reply'),
         stat('/admin/membership', n('mem'), 'Membership applications', pend(R.memBy)),
         stat('/admin/volunteers', n('vol'), 'Volunteer applications', pend(R.volBy)),
+        stat('/admin/partnerships', n('par'), 'Partnership enquiries', pend(R.parBy)),
         stat('/admin/events', n('events'), 'Upcoming events', 'Published'),
         stat('/admin/stories', n('stories'), 'Published stories', ''),
         stat('/admin/events?status=draft', n('drafts'), 'Drafts to publish', 'Events, stories and more'),
@@ -950,7 +955,8 @@
           <div class="legend">${defs.map((x) => `<span><span class="dot" style="background:${x[2]}"></span><b>${by[x[0]] || 0}</b> ${esc(x[1])}</span>`).join('')}</div></div>`;
       };
       const C = { w: '#C99A33', g: '#34423A', r: '#B66548', n: '#9a8a7c' };
-      main.innerHTML = `<div class="page-head"><div><h1>Welcome${profile.full_name ? ', ' + esc(profile.full_name.split(' ')[0]) : ''}</h1><p>Here's what's happening at HomeAFar.</p></div>
+      const accessNotice = !admin ? '<div class="banner" role="status">Your account is an Editor. The inbox, applications, registrations, newsletter and activity log require an Admin role.</div>' : '';
+      main.innerHTML = `${accessNotice}<div class="page-head"><div><h1>Welcome${profile.full_name ? ', ' + esc(profile.full_name.split(' ')[0]) : ''}</h1><p>Here's what's happening at HomeAFar.</p></div>
         ${admin ? '<form id="gs" class="toolbar" style="margin:0" role="search"><label class="sr" for="gq">Search messages</label><input id="gq" type="search" placeholder="Search messages by name, email or subject" maxlength="100" style="min-width:260px"><button class="btn primary" type="submit">Search</button></form>' : ''}</div>
         <div class="stats">${cards.join('')}</div>
         ${admin ? `<div class="cols"><section class="card"><h3 style="margin-bottom:6px">Latest messages</h3>

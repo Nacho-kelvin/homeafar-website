@@ -1,0 +1,414 @@
+// Integrity + backend tests. No dependencies: runs on Node 18+ with `npm test`.
+//
+// This project is a prebuilt static site, so these tests check what can actually
+// break a deployment: missing files, broken internal links, missing SEO tags,
+// invalid JSON config, leaked secrets, and the behaviour of the form API.
+import test from "node:test"
+import assert from "node:assert/strict"
+import { readFileSync, existsSync, readdirSync, statSync } from "node:fs"
+import { join, extname } from "node:path"
+import { fileURLToPath } from "node:url"
+import { createRequire } from "node:module"
+
+const root = fileURLToPath(new URL("..", import.meta.url))
+const require = createRequire(import.meta.url)
+const read = (p) => readFileSync(join(root, p), "utf8")
+const exists = (p) => existsSync(join(root, p.replace(/^\/+/, "")))
+
+const ROUTES = [
+  "/", "/about", "/contact", "/events", "/get-involved", "/opportunities", "/privacy",
+  "/protection-and-justice", "/safe-landing", "/stories-from-afar", "/tourism-to-africa",
+  "/womens-health", "/beyond-the-borders", "/beyond-the-borders/kenya",
+]
+const fileForRoute = (r) => (r === "/" ? "index.html" : `${r.slice(1)}.html`)
+const pageFiles = ROUTES.map(fileForRoute)
+
+function walk(dir, out = []) {
+  for (const name of readdirSync(join(root, dir))) {
+    if (name === "node_modules" || name === ".git") continue
+    const rel = join(dir, name)
+    statSync(join(root, rel)).isDirectory() ? walk(rel, out) : out.push(rel)
+  }
+  return out
+}
+
+test("every route has a prerendered HTML file", () => {
+  for (const f of [...pageFiles, "404.html"]) assert.ok(exists(f), `missing ${f}`)
+})
+
+test("every page has title, description, canonical, social tags and one h1", () => {
+  for (const f of pageFiles) {
+    const html = read(f)
+    assert.match(html, /<title>[^<]{5,}<\/title>/, `${f}: title`)
+    assert.match(html, /<meta[^>]+name="description"[^>]+content="[^"]{30,}"/, `${f}: description`)
+    assert.match(html, /<link[^>]+rel="canonical"/, `${f}: canonical`)
+    assert.match(html, /property="og:title"/, `${f}: og:title`)
+    assert.match(html, /property="og:image"/, `${f}: og:image`)
+    assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, `${f}: exactly one h1`)
+    assert.match(html, /<html[^>]+lang="/, `${f}: html lang`)
+  }
+})
+
+
+test("every <img> has an alt attribute", () => {
+  for (const f of pageFiles) {
+    for (const tag of read(f).match(/<img\b[^>]*>/g) || []) {
+      assert.match(tag, /\balt=/, `${f}: image without alt: ${tag.slice(0, 90)}`)
+    }
+  }
+})
+
+test("local links, scripts, styles and images in the HTML resolve", () => {
+  const routes = new Set(ROUTES)
+  for (const f of [...pageFiles, "404.html"]) {
+    const html = read(f)
+    const urls = new Set()
+    for (const m of html.matchAll(/\b(?:href|src)="(\/[^"#?]*)/g)) urls.add(m[1])
+    for (const m of html.matchAll(/\b(?:srcset|imagesrcset)="([^"]+)"/g)) {
+      for (const part of m[1].split(",")) urls.add(part.trim().split(/\s+/)[0])
+    }
+    for (const u of urls) {
+      if (!u.startsWith("/") || u.startsWith("//")) continue
+      if (u === "/__forms.html" || u.startsWith("/api/")) continue
+      const clean = u.replace(/\/$/, "") || "/"
+      const ok = routes.has(clean) || exists(u)
+      assert.ok(ok, `${f}: broken local reference ${u}`)
+    }
+  }
+})
+
+test("removed mobile overrides stay out of every page", () => {
+  for (const f of [...pageFiles, "404.html"]) {
+    const html = read(f)
+    assert.doesNotMatch(html, /layout-polish-20261119\.css|mobile-hero-image\.js/, `${f}: stale layout or image override`)
+  }
+  assert.ok(!exists("assets/layout-polish-20261119.css"), "redundant layout stylesheet is removed")
+  assert.ok(!exists("assets/mobile-hero-image.js"), "responsive hero image override is removed")
+})
+
+test("every photo registered in the app bundle exists at every listed width", () => {
+  const registry = /F\("([^"]+)","([^"]+)",\[([0-9,]+)\]/g
+  let checked = 0
+  for (const bundle of readdirSync(join(root, "assets")).filter((n) => n.endsWith(".js"))) {
+    for (const m of read(`assets/${bundle}`).matchAll(registry)) {
+      for (const w of m[3].split(",")) {
+        assert.ok(exists(`images/${m[1]}/${m[2]}-${w}.webp`), `${bundle}: missing images/${m[1]}/${m[2]}-${w}.webp`)
+        checked++
+      }
+    }
+  }
+  assert.ok(checked > 50, "expected to find the photo registry")
+})
+
+test("CSS url() references resolve", () => {
+  for (const css of readdirSync(join(root, "assets")).filter((n) => n.endsWith(".css"))) {
+    for (const m of read(`assets/${css}`).matchAll(/url\((?:"|')?(\/[^)"'?#]+)/g)) {
+      assert.ok(exists(m[1]), `${css}: missing ${m[1]}`)
+    }
+  }
+})
+
+test("sitemap.xml and robots.txt are generated for the serving domain, with no domain hard-coded", () => {
+  const seo = require("../api/seo.js")
+  assert.deepEqual([...seo.ROUTES].sort(), [...ROUTES].sort(), "api/seo.js route list matches the site routes")
+  const run = (f, host) => {
+    let out = { headers: {} }
+    const res = { setHeader: (k, v) => (out.headers[k] = v), end: (b) => (out.body = b), statusCode: 0 }
+    seo({ url: `/api/seo?f=${f}`, headers: { host } }, res)
+    return { ...out, status: res.statusCode }
+  }
+  const sm = run("sitemap", "example-preview.vercel.app")
+  assert.equal(sm.status, 200)
+  const locs = [...sm.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
+  assert.equal(locs.length, ROUTES.length)
+  for (const l of locs) assert.ok(l.startsWith("https://example-preview.vercel.app"), `sitemap uses the serving host: ${l}`)
+  const rb = run("robots", "www.some-new-domain.org")
+  assert.match(rb.body, /Sitemap: https:\/\/www\.some-new-domain\.org\/sitemap\.xml/)
+  assert.equal(run("sitemap", "bad host/\"<x>").body.includes("<loc>/"), true, "unsafe host is ignored, never reflected")
+  const rw = JSON.parse(read("vercel.json")).rewrites.map((r) => `${r.source}>${r.destination}`)
+  assert.ok(rw.includes("/sitemap.xml>/api/seo?f=sitemap") && rw.includes("/robots.txt>/api/seo?f=robots"))
+  assert.ok(!exists("sitemap.xml") && !exists("robots.txt"), "static copies would shadow the generated ones")
+})
+
+test("no production domain is hard-coded anywhere in the project", () => {
+  for (const f of walk(".")) {
+    // Local deployment snapshots may contain the real production URL by design;
+    // they are ignored by git and are not shipped with the site.
+    if (f.startsWith(".env") || f.startsWith("images") || f.startsWith(".git") || /\.(woff2?|png|jpe?g|webp|svg)$/.test(f)) continue
+    // `walk()` returns platform-native paths on Windows, so normalize before
+    // comparing the test file's path. Otherwise this check scans its own
+    // assertion string and reports a false positive on Windows.
+    if (f.replaceAll("\\", "/") === "scripts/check.test.mjs") continue
+    assert.ok(!/homeafar\.org/i.test(read(f)), `${f} still points at homeafar.org`)
+  }
+})
+
+test("static SEO tags stay domain-neutral until the launch domain is confirmed", () => {
+  for (const f of pageFiles) {
+    const html = read(f)
+    assert.doesNotMatch(html, /homeafarz\.vercel\.app/i, `${f}: stale preview domain`)
+    assert.match(html, /<link rel="canonical" href="\/[^"]*" \/>/, `${f}: canonical should be root-relative`)
+    assert.match(html, /property="og:url" content="\/[^"]*"/, `${f}: og:url should be root-relative`)
+    assert.match(html, /property="og:image" content="\/[^"]*"/, `${f}: og:image should be root-relative`)
+  }
+})
+
+test("every JS chunk import and dynamic import resolves to a real file", () => {
+  for (const f of walk("assets").filter((n) => n.endsWith(".js"))) {
+    for (const m of read(f).matchAll(/["'`]\.\/([A-Za-z0-9_.-]+\.(?:js|css))["'`]/g)) assert.ok(exists(`assets/${m[1]}`), `${f} imports missing assets/${m[1]}`)
+  }
+})
+
+test("leadership titles are exact and shown consistently", () => {
+  const expected = [
+    ["Murugi Njiru", "Founder &amp; CEO"],
+    ["Charles Marcell", "Co-Founder, Director of Strategy and Technology"],
+    ["Eunice Wangui", "Event Experience Lead"],
+  ]
+  const about = read("about.html")
+  let at = -1
+  for (const [name, role] of expected) {
+    const i = about.indexOf(`<h3>${name}</h3><p class="role">${role}</p>`)
+    assert.ok(i > at, `${name} / ${role} missing or out of order on About`)
+    at = i
+  }
+  const bundle = read(readdirSync(join(root, "assets")).map((n) => `assets/${n}`).find((n) => /assets\/index-[^.]+\.js$/.test(n)))
+  for (const old of ["Chief Executive Officer", "Events and Experiences Lead", "Technical Co-Founder"]) {
+    assert.ok(!bundle.includes(old) && !about.includes(old), `old title still present: ${old}`)
+  }
+})
+
+test("tagline is spelled one way everywhere and the founder story is told once", () => {
+  for (const f of [...pageFiles, "404.html"]) assert.ok(!/find Each Other/.test(read(f)), `${f}: tagline capitalisation`)
+  for (const f of walk("assets").filter((n) => n.endsWith(".js"))) assert.ok(!/find Each Other/.test(read(f)), `${f}: tagline capitalisation`)
+  const body = (f) => read(f).replace(/<script[\s\S]*?<\/script>/g, "")
+  assert.equal((body("about.html").match(/The Story Behind HomeAFar/g) || []).length, 1, "story heading appears once on About")
+  assert.match(body("about.html"), /<p class="story-close">Home is wherever we find each other\.<\/p>/)
+  for (const f of pageFiles.filter((p) => p !== "about.html")) assert.ok(!/inspired by the journey of its founder/.test(body(f)), `${f}: founder story repeated`)
+  assert.ok(!/She came to believe that home is also the belonging/.test(body("index.html")), "home page must not retell the story")
+})
+
+test("approved founder story is on About exactly once, in full, ending with the tagline", () => {
+  const about = read("about.html")
+  const aboutJs = read(readdirSync(join(root, "assets")).map((n) => `assets/${n}`).find((n) => /assets\/about-[^.]+\.js$/.test(n)))
+  const paras = read("scripts/founder-story.txt").split("\n").map((l) => l.trim()).filter(Boolean)
+  assert.equal(paras.length, 11)
+  for (const p of paras) {
+    assert.equal(about.split(`<p>${p}</p>`).length - 1, 1, `story paragraph missing or repeated in about.html: ${p.slice(0, 40)}`)
+    assert.ok(aboutJs.includes(JSON.stringify(p)), `story paragraph missing from About script: ${p.slice(0, 40)}`)
+  }
+  assert.ok(about.indexOf(paras[10]) < about.indexOf('<p class="story-close">Home is wherever we find each other.</p>'))
+  for (const f of pageFiles.filter((p) => p !== "about.html")) assert.ok(!read(f).includes(paras[0]), `${f}: story repeated`)
+})
+
+test("Kenya profile shows the Nairobi skyline, responsive, with all sizes on disk", () => {
+  const k = read("beyond-the-borders/kenya.html")
+  const fig = k.match(/<figure class="fig r32 wide-fig"><img [^>]*>/)
+  assert.ok(fig, "skyline figure present in prerendered HTML")
+  assert.match(fig[0], /srcSet="[^"]*nairobi-skyline-480\.webp 480w[^"]*2400w"/)
+  assert.match(fig[0], /sizes="[^"]+"/)
+  assert.match(fig[0], /alt="Nairobi skyline[^"]{20,}"/)
+  for (const w of [480, 800, 1200, 1600, 2400]) {
+    assert.ok(exists(`images/selected/stock/nairobi-skyline-${w}.webp`), `missing nairobi-skyline-${w}.webp`)
+    assert.ok(statSync(join(root, `images/selected/stock/nairobi-skyline-${w}.webp`)).size < 300 * 1024, `nairobi-skyline-${w}.webp is not web-optimised`)
+  }
+})
+
+test("hero images use browser priority without stale responsive preload hints", () => {
+  for (const f of pageFiles) {
+    const html = read(f)
+    assert.doesNotMatch(html, /<link rel="preload" as="image"/i, `${f}: stale responsive image preload`)
+    const hero = html.match(/<img class="hero-img"[^>]*>/i)
+    if (hero) assert.match(hero[0], /fetchpriority="high"/, `${f}: hero should retain high fetch priority`)
+  }
+})
+
+test("JSON files and JSON-LD blocks are valid", () => {
+  for (const f of ["vercel.json", "listings.json", "package.json"]) JSON.parse(read(f))
+  for (const f of pageFiles) {
+    for (const m of read(f).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+      assert.doesNotThrow(() => JSON.parse(m[1]), `${f}: invalid JSON-LD`)
+    }
+  }
+})
+
+test("vercel.json rewrites point at files that exist", () => {
+  const { rewrites } = JSON.parse(read("vercel.json"))
+  assert.ok(rewrites.some((r) => r.source === "/__forms" && r.destination === "/api/forms"), "clean URL form action must resolve")
+  assert.ok(rewrites.some((r) => r.source === "/__forms.html" && r.destination === "/api/forms"), "legacy form action must resolve")
+  for (const r of rewrites) {
+    const dest = r.destination.replace(/^\//, "").split("?")[0]
+    assert.ok(exists(dest) || exists(`${dest}.js`), `rewrite target missing: ${r.destination}`)
+  }
+})
+
+test("no secrets are committed", () => {
+  const patterns = [/re_[A-Za-z0-9]{20,}/, /sk-[A-Za-z0-9]{20,}/, /eyJ[A-Za-z0-9_-]{30,}\.[A-Za-z0-9_-]{30,}/]
+  const textExt = new Set([".js", ".mjs", ".json", ".html", ".css", ".md", ".txt", ".xml", ".example", ""])
+  for (const f of walk(".")) {
+    if (f.startsWith("images") || f.startsWith(".git")) continue
+    if (!textExt.has(extname(f)) && !f.endsWith(".env.example")) continue
+    const text = read(f)
+    for (const p of patterns) assert.ok(!p.test(text), `possible secret in ${f} (${p})`)
+  }
+  assert.ok(!exists(".env"), ".env must not be shipped")
+})
+
+// ---- Form API (api/forms.js) with a stubbed Resend call --------------------
+
+function call(handler, { method = "POST", body = {} } = {}) {
+  return new Promise((resolve) => {
+    const res = {
+      statusCode: 200,
+      headers: {},
+      setHeader(k, v) { this.headers[k] = v },
+      status(c) { this.statusCode = c; return this },
+      json(d) { resolve({ status: this.statusCode, body: d, headers: this.headers }) },
+    }
+    handler({ method, body }, res)
+  })
+}
+
+test("form API behaves correctly", async (t) => {
+  const handler = require("../api/forms.js")
+  const realFetch = globalThis.fetch
+  const realKey = process.env.RESEND_API_KEY
+  const realError = console.error
+  console.error = () => {}
+  t.after(() => {
+    globalThis.fetch = realFetch
+    console.error = realError
+    if (realKey === undefined) delete process.env.RESEND_API_KEY
+    else process.env.RESEND_API_KEY = realKey
+  })
+  const valid = { "form-name": "contact", name: "Ada", email: "ada@example.com", message: "Hello", consent: "on" }
+  let sent = []
+  globalThis.fetch = async (url, opts) => { sent.push({ url, opts }); return { ok: true, status: 200, text: async () => "" } }
+
+  assert.equal((await call(handler, { method: "GET" })).status, 405, "GET rejected")
+  assert.equal((await call(handler, { body: { ...valid, "form-name": "nope" } })).status, 400, "unknown form rejected")
+  assert.equal((await call(handler, { body: { ...valid, email: "not-an-email" } })).status, 400, "bad email rejected")
+
+  delete process.env.RESEND_API_KEY
+  assert.equal((await call(handler, { body: valid })).status, 500, "missing API key is reported, not hidden")
+
+  process.env.RESEND_API_KEY = "test-key"
+  sent = []
+  assert.equal((await call(handler, { body: { ...valid, website: "http://spam" } })).status, 200, "honeypot answers 200")
+  assert.equal(sent.length, 0, "honeypot must not send email")
+
+  const ok = await call(handler, { body: valid })
+  assert.equal(ok.status, 200)
+  assert.equal(sent.length, 1)
+  assert.equal(sent[0].url, "https://api.resend.com/emails")
+  const payload = JSON.parse(sent[0].opts.body)
+  assert.equal(payload.reply_to, "ada@example.com")
+  assert.match(payload.text, /message: Hello/)
+  assert.ok(sent[0].opts.signal instanceof AbortSignal, "provider call must be bounded by a timeout")
+
+  const crlf = await call(handler, { body: { ...valid, "form-name": "newsletter" } })
+  assert.equal(crlf.status, 200)
+  assert.ok(!/[\r\n]/.test(JSON.parse(sent.at(-1).opts.body).subject), "subject has no line breaks")
+
+  globalThis.fetch = async () => ({ ok: false, status: 403, text: async () => "denied" })
+  assert.equal((await call(handler, { body: valid })).status, 502, "provider rejection surfaces as 502")
+  globalThis.fetch = async () => { throw new Error("network down") }
+  assert.equal((await call(handler, { body: valid })).status, 502, "network failure surfaces as 502")
+  globalThis.fetch = async () => { throw new DOMException("The operation timed out", "TimeoutError") }
+  assert.equal((await call(handler, { body: valid })).status, 502, "provider timeout surfaces as 502")
+})
+
+test("public forms submit to the canonical API endpoint", () => {
+  assert.match(read("assets/index-cms4-20261124.js"), /fetch\("\/api\/forms"/, "the browser must post forms directly to /api/forms")
+  assert.doesNotMatch(read("assets/index-cms4-20261124.js"), /fetch\("\/__forms\.html"/, "the browser must not depend on the legacy form rewrite")
+  assert.doesNotMatch(read("assets/index-cms4-20261124.js"), /Ei\.hasChildNodes\(\)\?sd/, "the app must not hydrate mismatched prerendered markup")
+  for (const bundle of ["assets/index-cms2-20261124.js", "assets/index-cms4-20261124.js"]) {
+    assert.doesNotMatch(read(bundle), /p\.get\("website"\)/, `${bundle}: mobile autofill must not trigger the submission honeypot bypass`)
+    assert.doesNotMatch(read(bundle), /name:"website"/, `${bundle}: the submission form must not expose a website honeypot`)
+  }
+})
+
+test("removed admin code is gone and nothing references it", () => {
+  const files = walk("assets").filter((f) => /\.(js|css)$/.test(f))
+  for (const f of files) assert.doesNotMatch(read(f), /admin-[a-z0-9_]+\.(js|css)|main-[a-z0-9]+\.js|\/api\/admin/, `${f} references removed admin code`)
+  assert.ok(!files.some((f) => /admin-|main-/.test(f)), "admin/main chunks should not ship")
+})
+
+test("security headers are configured", () => {
+  const h = JSON.parse(read("vercel.json")).headers[0].headers.map((x) => x.key)
+  for (const k of ["Content-Security-Policy", "X-Frame-Options", "Permissions-Policy", "X-Content-Type-Options"]) assert.ok(h.includes(k), k)
+})
+
+test("form API rejects cross-site browser posts", async () => {
+  const handler = require("../api/forms.js")
+  const res = { code: 0, status(c) { this.code = c; return this }, json() { return this }, setHeader() {} }
+  await handler({ method: "POST", headers: { origin: "https://evil.example", host: "homeafar.example" }, body: { "form-name": "contact", email: "a@b.co" } }, res)
+  assert.equal(res.code, 403)
+})
+
+// ---- Admin dashboard -------------------------------------------------------
+
+test("admin app is routed, not indexed, and not in the public sitemap", () => {
+  const v = JSON.parse(read("vercel.json"))
+  assert.ok(v.rewrites.some((r) => r.source === "/admin" && r.destination === "/admin-app.html"))
+  assert.ok(v.rewrites.some((r) => r.source === "/admin/:path*"))
+  for (const route of ["messages", "membership", "volunteers", "partnerships", "events", "registrations", "stories", "opportunities", "content", "newsletter", "activity"]) {
+    const page = `admin/${route}.html`
+    assert.ok(exists(page), `${page} must make direct navigation and refresh work on Vercel`)
+    assert.match(read(page), /\/admin-assets\/admin\.js/, `${page} must load the admin app`)
+  }
+  assert.ok(!v.redirects.some((r) => r.source === "/admin"), "/admin must no longer redirect home")
+  assert.ok(v.headers.some((h) => h.source.startsWith("/admin") && h.headers.some((x) => x.key === "X-Robots-Tag")))
+  assert.match(read("admin-app.html"), /noindex/)
+  const seo = read("api/seo.js")
+  assert.match(seo, /Disallow: \/admin/, "robots.txt must disallow /admin")
+  assert.ok(!/['"`]\/admin/.test(seo.replace(/Disallow: \/admin/g, "")), "sitemap must not list admin")
+})
+
+test("service-role key is never referenced by anything served to browsers", () => {
+  const served = [...walk("admin-assets"), "admin-app.html", ...walk("assets").filter((f) => /\.(js|html|css)$/.test(f))]
+  for (const f of served) assert.ok(!/SERVICE_ROLE|service_role/i.test(read(f)), `${f} mentions the service-role key`)
+  assert.ok(!/SERVICE_ROLE/.test(read("api/config.js")), "api/config.js must not read the service-role key")
+})
+
+test("admin pages use no inline scripts (CSP script-src 'self')", () => {
+  assert.doesNotMatch(read("admin-app.html"), /<script(?![^>]*\bsrc=)[^>]*>/)
+  assert.doesNotMatch(read("admin-assets/admin.js"), /\.innerHTML\s*=\s*[^;]*\bon(click|error|load)=/i)
+})
+
+test("migration enables RLS on every table it creates and grants nothing to anon on private tables", () => {
+  const sql = read("supabase/migrations/0001_admin_schema.sql")
+  const created = [...sql.matchAll(/create table if not exists public\.(\w+)/g)].map((m) => m[1])
+  assert.ok(created.length >= 12, "expected all admin tables")
+  for (const t of created) assert.ok(new RegExp(`'${t}'`).test(sql) || new RegExp(`public\\.${t} enable row level security`).test(sql), `${t} has no RLS`)
+  assert.doesNotMatch(sql, /grant[^;]*\b(contact_messages|membership_applications|volunteer_applications|partnership_enquiries|newsletter_subscribers|event_registrations)\b[^;]*\bto anon/i)
+  assert.doesNotMatch(sql, /drop table|truncate/i, "migration must not delete data")
+})
+
+test("published content endpoint disables stale CDN caching", async (t) => {
+  const old = Object.fromEntries(["SUPABASE_URL", "SUPABASE_ANON_KEY"].map((k) => [k, process.env[k]]))
+  t.after(() => {
+    for (const [k, v] of Object.entries(old)) v === undefined ? delete process.env[k] : process.env[k] = v
+  })
+  delete process.env.SUPABASE_URL
+  delete process.env.SUPABASE_ANON_KEY
+  const handler = require("../api/content.js")
+  const result = await new Promise((resolve) => {
+    const res = { headers: {}, statusCode: 200, setHeader(k, v) { this.headers[k] = v }, status(c) { this.statusCode = c; return this }, json(body) { resolve({ status: this.statusCode, body, headers: this.headers }) } }
+    handler({ method: "GET" }, res)
+  })
+  assert.equal(result.headers["Cache-Control"], "private, no-store, max-age=0, must-revalidate")
+  assert.deepEqual(result.body, { stories: [], blocks: [] })
+})
+
+test("/api/listings falls back to listings.json when Supabase is not configured", async () => {
+  const keep = { u: process.env.SUPABASE_URL, k: process.env.SUPABASE_ANON_KEY }
+  delete process.env.SUPABASE_URL; delete process.env.SUPABASE_ANON_KEY
+  const out = await new Promise((resolve) => {
+    const res = { statusCode: 200, setHeader() {}, status(c) { this.statusCode = c; return this }, json(d) { resolve(d) } }
+    require("../api/listings.js")({ method: "GET" }, res)
+  })
+  assert.deepEqual(Object.keys(out).sort(), ["events", "opportunities"])
+  if (keep.u) process.env.SUPABASE_URL = keep.u
+  if (keep.k) process.env.SUPABASE_ANON_KEY = keep.k
+})
