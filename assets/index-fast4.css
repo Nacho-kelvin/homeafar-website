@@ -1128,3 +1128,7 @@ li:hover>.flag,.ev-countries li:hover .flag{transform:rotate(-6deg) scale(1.1)}
   .hero:not(.hero-full):after{background:linear-gradient(90deg,#241510cc 0%,#2415109e 30%,#2415104d 56%,#24151014 76%,#24151000 90%),linear-gradient(180deg,#2415100a,#24151029 42%,#24151099)}
   .hero:not(.hero-full) h1,.hero:not(.hero-full) .lead{text-shadow:0 2px 18px rgba(20,10,6,.5)}
 }
+@media (max-width:699px) and (prefers-reduced-motion:no-preference){
+  .header .wm-a{animation:none;background-position:50% 0}
+  .stat-ico,.dark:after,.green:after,.foot-made svg{animation:none}
+}

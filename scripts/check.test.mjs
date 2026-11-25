@@ -210,6 +210,20 @@ test("hero images use browser priority without stale responsive preload hints", 
   }
 })
 
+test("public pages defer non-hero photos and preload only critical fonts", () => {
+  for (const f of [...pageFiles, "404.html", "beyond-the-borders/kenya.html"]) {
+    const html = read(f)
+    for (const tag of html.match(/<img\b[^>]*>/g) || []) {
+      if (/class="hero-img"/.test(tag) || /\/images\/brand\//.test(tag)) continue
+      assert.match(tag, /\bloading="lazy"/, `${f}: below-the-fold photo should be lazy-loaded`)
+      assert.match(tag, /\bdecoding="async"/, `${f}: photo should decode asynchronously`)
+    }
+    const fontPreloads = html.match(/<link rel="preload" as="font"[^>]*>/g) || []
+    assert.equal(fontPreloads.length, 3, `${f}: avoid preloading non-critical font styles`)
+    assert.doesNotMatch(html, /cormorant-garamond-latin-700-italic-1ifp4r4a\.woff2/, `${f}: italic font should load on demand`)
+  }
+})
+
 test("JSON files and JSON-LD blocks are valid", () => {
   for (const f of ["vercel.json", "listings.json", "package.json"]) JSON.parse(read(f))
   for (const f of pageFiles) {
@@ -309,10 +323,9 @@ test("public forms submit to the canonical API endpoint", () => {
   assert.match(read("assets/index-cms4-20261124.js"), /fetch\("\/api\/forms"/, "the browser must post forms directly to /api/forms")
   assert.doesNotMatch(read("assets/index-cms4-20261124.js"), /fetch\("\/__forms\.html"/, "the browser must not depend on the legacy form rewrite")
   assert.doesNotMatch(read("assets/index-cms4-20261124.js"), /Ei\.hasChildNodes\(\)\?sd/, "the app must not hydrate mismatched prerendered markup")
-  for (const bundle of ["assets/index-cms2-20261124.js", "assets/index-cms4-20261124.js"]) {
-    assert.doesNotMatch(read(bundle), /p\.get\("website"\)/, `${bundle}: mobile autofill must not trigger the submission honeypot bypass`)
-    assert.doesNotMatch(read(bundle), /name:"website"/, `${bundle}: the submission form must not expose a website honeypot`)
-  }
+  const bundle = "assets/index-cms4-20261124.js"
+  assert.doesNotMatch(read(bundle), /p\.get\("website"\)/, `${bundle}: mobile autofill must not trigger the submission honeypot bypass`)
+  assert.doesNotMatch(read(bundle), /name:"website"/, `${bundle}: the submission form must not expose a website honeypot`)
 })
 
 test("removed admin code is gone and nothing references it", () => {

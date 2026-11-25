@@ -12,7 +12,7 @@ uses Supabase Auth and a Supabase database. There is no build step.
 | Path | What it is |
 | --- | --- |
 | `*.html`, `beyond-the-borders/` | The pages (Home, About, Safe Landing, Tourism, Protection & Justice, Women's Health, Events, Stories, Beyond the Borders, Opportunities, Get Involved, Contact, Privacy, 404) |
-| `assets/index-fast3.css` | The site stylesheet (colours, typography, layout, responsive rules) |
+| `assets/index-fast4.css` | The site stylesheet (colours, typography, layout, responsive rules) |
 | `assets/*.js`, fonts | Compiled site code and self-hosted fonts |
 | `images/` | Photos as WebP, four widths each (480, 800, 1200, 1600 px) |
 | `api/forms.js` | Form email endpoint |
@@ -22,7 +22,7 @@ uses Supabase Auth and a Supabase database. There is no build step.
 | `scripts/`, `dev-server.mjs` | Local preview server, tests and the site-address tool |
 
 Page text and components are compiled into the JavaScript files and the prerendered HTML. Changing wording
-or layout in depth needs the original React source project; styling can be changed in `assets/index-fast3.css`.
+or layout in depth needs the original React source project; styling can be changed in `assets/index-fast4.css`.
 
 Page heroes: on phones (up to 699px) every page hero is the same full-width photo at 80svh (clamped 520 to 820px) with the breadcrumb, badge, title and intro over a dark gradient. Look for "Phone hero patterns" in the stylesheet; the focal point of each photo on phones is set there as `.hero .hero-img[src*="name"]{object-position:...}`.
 
@@ -124,7 +124,7 @@ npm test
 
 ## Responsive layout notes
 
-Phone layouts (up to 699px) are defined in `assets/index-fast3.css`; tablet and desktop use the overlay hero and
+Phone layouts (up to 699px) are defined in `assets/index-fast4.css`; tablet and desktop use the overlay hero and
 are unchanged.
 
 - **Home hero** (`.hero-full`): photo behind the text, sized to fill the screen below the sticky header
@@ -135,8 +135,10 @@ are unchanged.
 - **Cropping**: each photo's focal point is set per page by `--pos-m` on the `<img>`; the Events photo has an
   extra rule in the same section.
 - **Photo sizes**: the HTML `<picture>` and `srcset` declarations let the browser select an image for the
-  viewport and device pixel ratio. Avoid scripts that rewrite `src`, `srcset` or `<source>` after page load;
-  they override the browser's responsive image selection.
+  viewport and device pixel ratio. Below-the-fold photos are lazy-loaded; hero images remain high priority.
+  Avoid scripts that rewrite `src`, `srcset` or `<source>` after page load; they override the browser's responsive image selection.
+- **Fonts and motion**: only the regular Latin display/body faces are preloaded; italic styles load if used.
+  Decorative continuous animations are stopped on phones, while the full reduced-motion preference remains supported.
 - **Section rhythm**: `--sec` is the vertical padding of every section (44px on small phones, growing to 100px
   on desktop). The first section after an intro uses a smaller top padding.
 - **No sideways scroll**: full-width colour bands use `100vw`, so `main` has `overflow-x: clip`. Do not put
