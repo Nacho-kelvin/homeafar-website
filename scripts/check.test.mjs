@@ -108,6 +108,14 @@ test("CSS url() references resolve", () => {
   }
 })
 
+test("legacy font fallbacks are removed and the IndexNow key is public", () => {
+  const css = read("assets/index-fast4.css")
+  assert.doesNotMatch(css, /\.woff\)|cyrillic|vietnamese/)
+  assert.ok(!exists("assets/quicksand-vietnamese-400-normal-cyvzrxrj.woff2"))
+  const keyFile = read("1546e35541a34403b8dd38cdd84ddf4c.txt").trim()
+  assert.equal(keyFile, "1546e35541a34403b8dd38cdd84ddf4c")
+})
+
 test("sitemap.xml and robots.txt are generated for the serving domain, with no domain hard-coded", () => {
   const seo = require("../api/seo.js")
   assert.deepEqual([...seo.ROUTES].sort(), [...ROUTES].sort(), "api/seo.js route list matches the site routes")

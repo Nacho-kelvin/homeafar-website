@@ -10,6 +10,7 @@
     "dev": "node dev-server.mjs",
     "start": "node dev-server.mjs",
     "test": "node --test scripts/check.test.mjs",
-    "set-site-url": "node scripts/set-site-url.mjs"
+    "set-site-url": "node scripts/set-site-url.mjs",
+    "submit-indexing": "node scripts/submit-indexing.mjs"
   }
 }
