@@ -1,11 +1,8 @@
-// Make the pages' social/SEO tags absolute once the real domain is known.
+// Set the pages' social/SEO tags to the site's primary domain.
 //
 //   npm run set-site-url -- https://www.example.org
 //
-// Until then the pages use root-relative addresses (nothing is hard-coded to a domain) and
-// the script in the page fills in the real address for visitors. Search engines and social
-// previews read the static tags, so run this once when the domain is attached.
-// /sitemap.xml and /robots.txt need no change: they are generated for whichever domain serves them.
+// /sitemap.xml and /robots.txt are generated for whichever domain serves them.
 // Safe to re-run, and it can also switch from one domain to another.
 import { readFileSync, writeFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"

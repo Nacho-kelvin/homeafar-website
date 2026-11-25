@@ -130,26 +130,13 @@ test("sitemap.xml and robots.txt are generated for the serving domain, with no d
   assert.ok(!exists("sitemap.xml") && !exists("robots.txt"), "static copies would shadow the generated ones")
 })
 
-test("no production domain is hard-coded anywhere in the project", () => {
-  for (const f of walk(".")) {
-    // Local deployment snapshots may contain the real production URL by design;
-    // they are ignored by git and are not shipped with the site.
-    if (f.startsWith(".env") || f.startsWith("images") || f.startsWith(".git") || /\.(woff2?|png|jpe?g|webp|svg)$/.test(f)) continue
-    // `walk()` returns platform-native paths on Windows, so normalize before
-    // comparing the test file's path. Otherwise this check scans its own
-    // assertion string and reports a false positive on Windows.
-    if (f.replaceAll("\\", "/") === "scripts/check.test.mjs") continue
-    assert.ok(!/homeafar\.org/i.test(read(f)), `${f} still points at homeafar.org`)
-  }
-})
-
-test("static SEO tags stay domain-neutral until the launch domain is confirmed", () => {
+test("static SEO metadata uses the production canonical domain", () => {
   for (const f of pageFiles) {
     const html = read(f)
-    assert.doesNotMatch(html, /homeafarz\.vercel\.app/i, `${f}: stale preview domain`)
-    assert.match(html, /<link rel="canonical" href="\/[^"]*" \/>/, `${f}: canonical should be root-relative`)
-    assert.match(html, /property="og:url" content="\/[^"]*"/, `${f}: og:url should be root-relative`)
-    assert.match(html, /property="og:image" content="\/[^"]*"/, `${f}: og:image should be root-relative`)
+    assert.match(html, /<link rel="canonical" href="https:\/\/www\.homeafar\.org\/[^"]*" \/>/, `${f}: canonical URL`)
+    assert.match(html, /<meta property="og:url" content="https:\/\/www\.homeafar\.org\/[^"]*" \/>/, `${f}: Open Graph URL`)
+    assert.match(html, /<meta property="og:image" content="https:\/\/www\.homeafar\.org\/[^"]*" \/>/, `${f}: Open Graph image`)
+    assert.doesNotMatch(html, /homeafar-website-khaki\.vercel\.app|home-a-far\.vercel\.app/, `${f}: stale preview URL`)
   }
 })
 

@@ -82,21 +82,32 @@ There is no build command, so there is no `npm run build`.
 Until a domain is verified in Resend, the default sender (`onboarding@resend.dev`) only delivers to the
 email address that owns the Resend account. Verify the real domain and set `FORM_FROM_EMAIL` before launch.
 
-## Adding the domain later
+## Production domain: homeafar.org
 
-No domain is hard-coded. Canonical links, Open Graph tags and JSON-LD use root-relative addresses, the page script
-fills in the real address for visitors, and `/sitemap.xml` and `/robots.txt` are generated for whichever domain is
-serving the site. Once the real domain is attached, make the static tags absolute so search engines and social
-previews pick it up:
+The production site is hosted on Vercel. Domain attachment is managed in the Vercel project dashboard, not in
+`vercel.json` or a `CNAME` file. Add both `homeafar.org` and `www.homeafar.org` in Vercel **Project > Settings >
+Domains** and set `www.homeafar.org` as the primary domain. Vercel currently redirects the apex to `www`.
 
-\`\`\`bash
-npm run set-site-url -- https://www.your-domain.com
+The public DNS records currently resolving at Porkbun are:
+
+| Type | Host | Answer |
+| --- | --- | --- |
+| A | `@` | `216.198.79.1` |
+| CNAME | `www` | `87180d7db1f4206c.vercel-dns-017.com` |
+
+These are the values currently published by DNS; Vercel can assign project-specific targets. Check Vercel **Project > Settings > Domains** for the authoritative values before making changes. Keep Porkbun's nameservers and any MX/TXT records used for email or verification. Remove only conflicting website records for `@` or `www` (such as parking A/AAAA records or a `www` CNAME pointing elsewhere). There is no apex AAAA record in the currently published DNS.
+
+Static canonical, Open Graph and JSON-LD URLs use the primary production domain. To regenerate them for this domain
+or switch to a different primary domain, run:
+
+```bash
+npm run set-site-url -- https://www.homeafar.org
 npm test
-\`\`\`
+```
 
 ## Before launch
 
-1. **Set the real domain** (see "Adding the domain later" above), then run `npm test`.
+1. **Check the custom domain** in Vercel **Project > Settings > Domains**, then run `npm test`.
 2. **Verify email sending.** Add `RESEND_API_KEY`, verify the sending domain in Resend and set `FORM_FROM_EMAIL`,
    then submit each form once on the live site and confirm the email arrives.
 3. **Enable newsletter campaigns.** Add `RESEND_API_KEY`, optionally set `NEWSLETTER_FROM_EMAIL`, and confirm that
