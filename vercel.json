@@ -15,7 +15,7 @@
       "destination": "/api/seo?f=sitemap"
     },
     {
-      "source": "/1546e35541a34403b8dd38cdd84ddf4c.txt",
+      "source": "/api/indexnow.txt",
       "destination": "/api/seo?f=indexnow"
     },
     {

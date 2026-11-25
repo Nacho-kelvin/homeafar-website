@@ -23,7 +23,7 @@ const response = await fetch("https://api.indexnow.org/indexnow", {
   body: JSON.stringify({
     host,
     key,
-    keyLocation: `https://${host}/${key}.txt`,
+    keyLocation: `https://${host}/api/indexnow.txt`,
     urlList: routes.map((route) => `https://${host}${route}`),
   }),
 });
