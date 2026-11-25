@@ -15,6 +15,10 @@
       "destination": "/api/seo?f=sitemap"
     },
     {
+      "source": "/1546e35541a34403b8dd38cdd84ddf4c.txt",
+      "destination": "/api/seo?f=indexnow"
+    },
+    {
       "source": "/robots.txt",
       "destination": "/api/seo?f=robots"
     },

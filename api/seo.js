@@ -36,6 +36,11 @@ function handler(req, res) {
     res.statusCode = 200;
     return res.end(`User-agent: *\nAllow: /\nDisallow: /admin\n${base ? `\nSitemap: ${base}/sitemap.xml\n` : ''}`);
   }
+  if (kind === 'indexnow') {
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.statusCode = 200;
+    return res.end('1546e35541a34403b8dd38cdd84ddf4c');
+  }
   res.statusCode = 404;
   res.end('Not found');
 }

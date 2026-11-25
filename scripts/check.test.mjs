@@ -135,6 +135,7 @@ test("sitemap.xml and robots.txt are generated for the serving domain, with no d
   assert.equal(run("sitemap", "bad host/\"<x>").body.includes("<loc>/"), true, "unsafe host is ignored, never reflected")
   const rw = JSON.parse(read("vercel.json")).rewrites.map((r) => `${r.source}>${r.destination}`)
   assert.ok(rw.includes("/sitemap.xml>/api/seo?f=sitemap") && rw.includes("/robots.txt>/api/seo?f=robots"))
+  assert.ok(rw.includes("/1546e35541a34403b8dd38cdd84ddf4c.txt>/api/seo?f=indexnow"), "IndexNow key route is configured")
   assert.ok(!exists("sitemap.xml") && !exists("robots.txt"), "static copies would shadow the generated ones")
 })
 
