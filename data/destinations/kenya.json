@@ -1,0 +1,801 @@
+{
+  "slug": "kenya",
+  "name": "Kenya",
+  "route": "/tourism-to-africa/kenya",
+  "region": "East Africa",
+  "meta": {
+    "title": "Explore Kenya: Safari, Coast, Culture and Coffee — HomeAFar",
+    "description": "Discover Kenya's wildlife, Indian Ocean coast, mountains, culture, food and coffee country. Quick facts, Kiswahili words, FAQs and a travel enquiry to HomeAFar.",
+    "ogImageAlt": "Acacia trees silhouetted against a Kenyan-style savanna sunset"
+  },
+  "hero": {
+    "image": {
+      "id": "kenya-savanna-sunset",
+      "sector": "hero",
+      "alt": "Acacia trees silhouetted against a golden savanna sunset in Kenya",
+      "pos": "50% 62%"
+    },
+    "tagline": "The magic of diverse experiences.",
+    "lead": "Where extraordinary wildlife, beautiful coastlines, rich cultures and breathtaking landscapes come together.",
+    "primary": {
+      "label": "Explore Kenya",
+      "href": "#explore"
+    },
+    "secondary": {
+      "label": "Plan your Kenya trip",
+      "href": "#enquire"
+    }
+  },
+  "welcome": {
+    "eyebrow": "Welcome to Kenya",
+    "title": "A country of remarkable contrasts",
+    "paragraphs": [
+      "Located in East Africa, Kenya is a destination filled with remarkable contrasts. From the wide-open plains of the savannah to the turquoise waters of the Indian Ocean, the country offers a variety of experiences for travellers seeking adventure, relaxation, culture and discovery.",
+      "Kenya sits on the equator in East Africa, between Lake Victoria and the Indian Ocean. In a single country you can climb glaciers, cross the Great Rift Valley, watch the great migration and swim off a coral coast.",
+      "Home to some of Africa’s most celebrated wildlife destinations, Kenya is also a country of vibrant cities, historic coastal towns, mountain landscapes, welcoming communities and distinctive culinary traditions.",
+      "Whether you dream of seeing elephants in their natural habitat, relaxing along a tropical coastline, exploring Swahili heritage or experiencing everyday Kenyan life, Kenya offers many ways to make your journey memorable."
+    ],
+    "closing": "Come for the adventure. Stay for the experiences."
+  },
+  "explore": {
+    "eyebrow": "Discover Kenya",
+    "title": "Choose where your curiosity leads",
+    "intro": "Kenya rewards every kind of traveller. Pick an experience to begin."
+  },
+  "sectors": [
+    {
+      "id": "wildlife-safari",
+      "nav": "Wildlife & safari",
+      "icon": "paw",
+      "eyebrow": "Wildlife & safari",
+      "title": "Wildlife and safari experiences",
+      "tile": "Savannahs, national parks and conservancies",
+      "intro": [
+        "Kenya’s wildlife landscapes are among its best-known attractions. Visitors can experience open savannahs, dramatic scenery and remarkable wildlife in national parks and conservancies."
+      ],
+      "images": [
+        {
+          "id": "giraffes-savanna",
+          "alt": "Three giraffes standing on grassland beside a dirt track, with acacia trees behind them",
+          "pos": "50% 50%"
+        },
+        {
+          "id": "lake-nakuru-flamingos",
+          "alt": "A flock of flamingos taking flight above shallow lake water, with green hills behind",
+          "pos": "50% 45%"
+        }
+      ],
+      "placesTitle": "Places to explore",
+      "places": [
+        {
+          "name": "Maasai Mara National Reserve",
+          "text": "Rolling savannah in the south-west, famous for its wildlife and the great wildebeest migration, which peaks from July to October."
+        },
+        {
+          "name": "Amboseli National Park",
+          "text": "Known for elephant herds and views of Mount Kilimanjaro."
+        },
+        {
+          "name": "Tsavo East and Tsavo West",
+          "text": "Vast wilderness, varied landscapes and wildlife."
+        },
+        {
+          "name": "Samburu National Reserve",
+          "text": "Distinctive northern landscapes and special wildlife species."
+        },
+        {
+          "name": "Lake Nakuru National Park",
+          "text": "Birdlife, rhinos and Rift Valley scenery."
+        }
+      ],
+      "note": "Wildlife is wild. Sightings and migration river crossings depend on season, weather and chance, and are never guaranteed. Responsible safaris keep a respectful distance and support conservation."
+    },
+    {
+      "id": "beaches-coast",
+      "nav": "Beaches & coast",
+      "icon": "waves",
+      "eyebrow": "Beaches & coast",
+      "title": "Beaches and coastal experiences",
+      "tile": "Indian Ocean shores and Swahili heritage",
+      "intro": [
+        "Kenya’s Indian Ocean coastline offers warm waters, sandy beaches, marine life and a rich Swahili coastal heritage. It is ideal for travellers seeking relaxation, water activities and history."
+      ],
+      "images": [
+        {
+          "id": "beach-huts",
+          "alt": "Thatched beach shelters on white sand beside the ocean, with bunting strung overhead",
+          "pos": "50% 60%"
+        },
+        {
+          "id": "dhow-sailing",
+          "alt": "A traditional sailing dhow on blue water off a sandy shore",
+          "pos": "50% 55%"
+        }
+      ],
+      "placesTitle": "Places to explore",
+      "places": [
+        {
+          "name": "Diani Beach",
+          "text": "White-sand coastline and ocean activities."
+        },
+        {
+          "name": "Watamu",
+          "text": "Marine experiences, beaches and coastal relaxation."
+        },
+        {
+          "name": "Mombasa",
+          "text": "Coastal culture, history and city life."
+        },
+        {
+          "name": "Lamu Old Town",
+          "text": "Swahili architecture, heritage and dhow experiences in the oldest living Swahili settlement in East Africa."
+        }
+      ],
+      "note": "Sea conditions, tides and seasons vary along the coast. Ask us about the best time for the activities you have in mind."
+    },
+    {
+      "id": "nature-adventure",
+      "nav": "Nature & adventure",
+      "icon": "mountain",
+      "eyebrow": "Nature & adventure",
+      "title": "Nature and adventure",
+      "tile": "Mountains, lakes, hiking and the Rift Valley",
+      "intro": [
+        "Beyond the safari circuit, Kenya offers mountain scenery, lakes, hiking, cycling and outdoor experiences for travellers who enjoy exploring nature at a slower or more active pace."
+      ],
+      "images": [
+        {
+          "id": "plains-peaks",
+          "sector": "nature-adventure",
+          "alt": "Acacia trees on golden grassland with rugged snow-capped mountains rising in the distance",
+          "pos": "50% 55%"
+        },
+        {
+          "id": "lake-hippos",
+          "alt": "A group of hippos resting in lake water with reeds beyond",
+          "pos": "50% 50%"
+        }
+      ],
+      "placesTitle": "Places to explore",
+      "places": [
+        {
+          "name": "Mount Kenya",
+          "text": "Africa’s second-highest mountain at 5,199 m, which gave the country its name, and a UNESCO World Heritage Site. Scenery, trekking and climbing routes."
+        },
+        {
+          "name": "Hell’s Gate National Park",
+          "text": "Walking, cycling and dramatic landscapes."
+        },
+        {
+          "name": "Lake Naivasha",
+          "text": "Boat trips, birdwatching and nature experiences."
+        },
+        {
+          "name": "The Great Rift Valley",
+          "text": "Viewpoints, lakes and striking scenery."
+        }
+      ],
+      "note": "Not every outdoor activity suits every traveller. Mountain routes in particular vary widely in difficulty, altitude and fitness required. Enquire with us for route and fitness guidance before you decide."
+    },
+    {
+      "id": "culture-heritage",
+      "nav": "Culture & heritage",
+      "icon": "landmark",
+      "eyebrow": "Culture & heritage",
+      "title": "Culture and heritage",
+      "tile": "Swahili heritage, museums, crafts and markets",
+      "intro": [
+        "Kenya is home to many communities, traditions and forms of cultural expression. Visitors can discover Swahili coastal heritage, historic towns, local markets, arts, music and community-led experiences.",
+        "We prioritise respectful, community-led experiences, where people share their own stories in their own way."
+      ],
+      "images": [
+        {
+          "id": "maasai-dance",
+          "sector": "culture-heritage",
+          "alt": "A group of men in red traditional dress, two leaping high in a jumping dance, under a bright blue sky",
+          "pos": "50% 45%"
+        }
+      ],
+      "placesTitle": "Places to explore",
+      "places": [
+        {
+          "name": "Lamu Old Town",
+          "text": "A historic Swahili settlement with distinctive architecture."
+        },
+        {
+          "name": "Nairobi",
+          "text": "Museums, galleries, markets and contemporary culture, with a national park on the city’s edge where giraffes graze in sight of the skyline."
+        },
+        {
+          "name": "Cultural centres and community-led experiences",
+          "text": "Opportunities to learn about traditions, crafts and everyday life."
+        }
+      ],
+      "note": "Communities are hosts and storytellers, not attractions. Always ask before taking photographs of people, and follow the guidance of your hosts.",
+      "chipsTitle": "Everyday Kenya",
+      "chips": [
+        {
+          "name": "Over 40 communities",
+          "text": "Kikuyu, Luhya, Kalenjin, Luo, Kamba, Maasai, Swahili and many more, each with its own language and traditions."
+        },
+        {
+          "name": "Music",
+          "text": "From benga’s bright guitars to today’s gengetone, Kenya’s music moves the whole region."
+        },
+        {
+          "name": "Running",
+          "text": "Kenyan athletes have shaped distance running, from Olympic tracks to the world’s great marathons."
+        },
+        {
+          "name": "Sheng",
+          "text": "A lively Nairobi street mix of Kiswahili, English and local languages that keeps inventing new words."
+        }
+      ]
+    },
+    {
+      "id": "food-culinary",
+      "nav": "Food",
+      "icon": "utensils",
+      "eyebrow": "Food & culinary",
+      "title": "Food as a way into Kenya",
+      "tile": "Nyama choma, chapati, pilau, tea and coffee",
+      "intro": [
+        "Food is one of the warmest ways to connect with local culture and everyday life. Sharing a meal is central to hospitality across Kenya, and dishes vary between communities and regions."
+      ],
+      "images": [
+        {
+          "id": "fresh-produce-market",
+          "alt": "Shoppers walking between market stalls piled with bananas, tomatoes and other fresh produce under a striped canopy",
+          "pos": "50% 50%"
+        }
+      ],
+      "chipsTitle": "Flavours to look forward to",
+      "chips": [
+        {
+          "name": "Nyama choma",
+          "text": "Grilled meat, traditionally shared with friends."
+        },
+        {
+          "name": "Ugali",
+          "text": "A firm maize meal served with stews and greens."
+        },
+        {
+          "name": "Sukuma wiki",
+          "text": "Braised collard greens, an everyday favourite."
+        },
+        {
+          "name": "Chapati",
+          "text": "Soft, layered flatbread."
+        },
+        {
+          "name": "Pilau",
+          "text": "Fragrant spiced rice, especially loved on the coast."
+        },
+        {
+          "name": "Coastal seafood",
+          "text": "Fresh fish and shellfish along the Indian Ocean."
+        },
+        {
+          "name": "Kenyan tea",
+          "text": "Often brewed with milk and spices: a cup of chai at any hour. Highland tea is known around the world."
+        },
+        {
+          "name": "Kenyan coffee",
+          "text": "Grown in the highlands, including the slopes of Mount Kenya, and enjoyed everywhere."
+        }
+      ],
+      "note": "Dishes and recipes vary across communities and regions. Tell us about dietary needs and we will pass them on."
+    },
+    {
+      "id": "agricultural-tourism",
+      "nav": "Farms & community",
+      "icon": "leaf",
+      "eyebrow": "Agricultural & community tourism",
+      "title": "Farms, landscapes and local communities",
+      "tile": "Tea, coffee, farm visits and community experiences",
+      "intro": [
+        "Discover Kenya beyond the usual tourist routes through locally hosted experiences, farm visits and community-based tourism. Depending on the location and partner, visitors may learn about tea and coffee production, farming practices, local food systems, crafts and community initiatives."
+      ],
+      "images": [],
+      "chipsTitle": "Experiences that may be possible",
+      "chips": [
+        {
+          "name": "Coffee farm visits",
+          "text": "In central Kenya."
+        },
+        {
+          "name": "Tea-growing landscapes",
+          "text": "Including factory visits where available."
+        },
+        {
+          "name": "Farm-to-table meals",
+          "text": "Food from the people who grow it."
+        },
+        {
+          "name": "Local markets",
+          "text": "Everyday food and trade."
+        },
+        {
+          "name": "Community conservancies",
+          "text": "Conservation led by local landowners."
+        }
+      ],
+      "note": "Experiences depend on the location and the host. We only suggest those that our partners confirm are open to visitors."
+    },
+    {
+      "id": "city-lifestyle",
+      "nav": "City & lifestyle",
+      "icon": "building",
+      "eyebrow": "City & lifestyle",
+      "title": "City and lifestyle",
+      "tile": "Nairobi cafés, art, music and markets",
+      "intro": [
+        "Nairobi is a lively urban centre with restaurants, cafés, shopping, markets, music, art and contemporary Kenyan culture. For travellers who enjoy modern city experiences as much as nature, Kenya offers both."
+      ],
+      "images": [
+        {
+          "ref": "selected/stock/nairobi-skyline",
+          "widths": [
+            480,
+            800,
+            1200,
+            1600
+          ],
+          "width": 1600,
+          "height": 1066,
+          "alt": "Nairobi skyline: the round Kenyatta International Convention Centre beside the curved blue-glass CBK Pension Towers and a grey office tower, under an overcast sky",
+          "pos": "50% 50%"
+        }
+      ],
+      "chipsTitle": "In the city",
+      "chips": [
+        {
+          "name": "Restaurants and cafés",
+          "text": "From street food to fine dining."
+        },
+        {
+          "name": "Shopping and markets",
+          "text": "Crafts, fashion and design."
+        },
+        {
+          "name": "Art and entertainment",
+          "text": "Galleries, theatre and live events."
+        },
+        {
+          "name": "Music",
+          "text": "A thriving contemporary scene."
+        }
+      ],
+      "note": ""
+    }
+  ],
+  "coffee": {
+    "id": "kenyan-coffee",
+    "nav": "Coffee",
+    "eyebrow": "Kenyan coffee",
+    "title": "Discover Kenyan coffee — from farm to cup",
+    "intro": "Kenya is a destination where visitors can discover coffee-growing landscapes, learn about coffee production and experience Kenyan coffee culture.",
+    "image": {
+      "id": "roasted-coffee-beans",
+      "alt": "Close-up of roasted coffee beans glistening with water droplets",
+      "pos": "50% 50%"
+    },
+    "experiences": [
+      {
+        "title": "Coffee farm experiences",
+        "points": [
+          "Visits to coffee farms in Central Kenya.",
+          "Explore coffee plantations around the Mount Kenya region.",
+          "Learn how coffee is planted, grown and harvested.",
+          "Discover the work of local coffee farmers."
+        ]
+      },
+      {
+        "title": "Production and processing",
+        "points": [
+          "Learn about coffee harvesting.",
+          "Discover coffee washing and processing.",
+          "Understand grading and preparation.",
+          "Explore how coffee moves from farms towards local and international markets."
+        ]
+      },
+      {
+        "title": "Coffee tasting",
+        "points": [
+          "Meet Kenyan coffee varieties and flavour profiles.",
+          "Join coffee tasting sessions where available.",
+          "Learn about aromas, acidity and preparation methods.",
+          "Discover different brewing techniques."
+        ]
+      },
+      {
+        "title": "Coffee culture and cafés",
+        "points": [
+          "Explore Kenyan coffee culture.",
+          "Visit Nairobi’s coffee shops and cafés.",
+          "Find authentic coffee experiences.",
+          "See why coffee matters to Kenya’s agricultural economy and communities."
+        ]
+      },
+      {
+        "title": "Coffee and community",
+        "points": [
+          "Understand what coffee farming means to rural communities.",
+          "Meet farmers and coffee-growing communities through responsible, locally hosted experiences.",
+          "Follow the journey from farm to finished cup."
+        ]
+      }
+    ],
+    "regionsTitle": "Regions to explore",
+    "regions": [
+      "Kiambu",
+      "Nyeri",
+      "Kirinyaga",
+      "Murang’a",
+      "Embu",
+      "The Mount Kenya region"
+    ],
+    "gallery": [],
+    "closing": "Discover the journey behind every cup of Kenyan coffee. From the beautiful highlands where coffee grows to the people who cultivate and prepare it, experience one of Kenya’s most distinctive agricultural and culinary traditions.",
+    "note": "We only feature specific farms, factories and visitor experiences once we have confirmed that they welcome visitors.",
+    "cta": {
+      "label": "Explore Kenyan coffee experiences",
+      "interest": "kenyan-coffee"
+    }
+  },
+  "language": {
+    "id": "language",
+    "nav": "Language",
+    "eyebrow": "Language & culture",
+    "title": "A few words of Kiswahili",
+    "intro": [
+      "Kenya is a multilingual country with a rich linguistic and cultural heritage. Kiswahili is the national language, while Kiswahili and English are the country’s two official languages. English is widely used in education, business, government and tourism. Kiswahili is widely spoken in everyday life, alongside many indigenous languages spoken by different communities."
+    ],
+    "phrases": [
+      {
+        "sw": "Jambo / Hujambo",
+        "en": "Hello"
+      },
+      {
+        "sw": "Habari?",
+        "en": "How are you? / What’s the news?"
+      },
+      {
+        "sw": "Karibu",
+        "en": "Welcome"
+      },
+      {
+        "sw": "Asante",
+        "en": "Thank you (Asante sana: thank you very much)"
+      },
+      {
+        "sw": "Tafadhali",
+        "en": "Please"
+      },
+      {
+        "sw": "Pole pole",
+        "en": "Slowly / Take it easy"
+      },
+      {
+        "sw": "Hakuna matata",
+        "en": "No worries"
+      },
+      {
+        "sw": "Rafiki",
+        "en": "Friend"
+      },
+      {
+        "sw": "Kwa heri",
+        "en": "Goodbye"
+      }
+    ],
+    "note": "Kenya is commonly described as having more than 40 indigenous languages; exact counts vary depending on how languages are classified. Not everyone speaks every language, and a friendly greeting in Kiswahili is always appreciated."
+  },
+  "why": {
+    "id": "why-visit",
+    "nav": "Why Kenya",
+    "eyebrow": "Why visit Kenya?",
+    "title": "One country, many journeys",
+    "text": "Kenya brings together wildlife, coast, nature, culture, food and community experiences in one destination. Travellers can shape a trip around relaxation, adventure, discovery or a combination of all three, so you can explore the country according to your own interests.",
+    "image": {
+      "id": "sunset-plains",
+      "sector": "why-visit",
+      "alt": "A person in a red checked shawl looking out across open plains towards a setting sun",
+      "pos": "60% 50%"
+    },
+    "pillars": [
+      {
+        "label": "Wildlife",
+        "target": "wildlife-safari"
+      },
+      {
+        "label": "Beaches",
+        "target": "beaches-coast"
+      },
+      {
+        "label": "Nature",
+        "target": "nature-adventure"
+      },
+      {
+        "label": "Adventure",
+        "target": "nature-adventure"
+      },
+      {
+        "label": "Culture",
+        "target": "culture-heritage"
+      },
+      {
+        "label": "Food",
+        "target": "food-culinary"
+      },
+      {
+        "label": "Agriculture",
+        "target": "agricultural-tourism"
+      },
+      {
+        "label": "Coffee",
+        "target": "kenyan-coffee"
+      },
+      {
+        "label": "City life",
+        "target": "city-lifestyle"
+      },
+      {
+        "label": "Community tourism",
+        "target": "agricultural-tourism"
+      }
+    ]
+  },
+  "enquiry": {
+    "destinations": [
+      "Nairobi",
+      "Maasai Mara",
+      "Amboseli",
+      "Tsavo",
+      "Mombasa / Diani",
+      "Watamu",
+      "Lamu",
+      "Mount Kenya",
+      "Naivasha / Rift Valley",
+      "Central Kenya coffee region",
+      "Open to suggestions"
+    ],
+    "experiences": [
+      {
+        "value": "safari-wildlife",
+        "label": "Safari and wildlife"
+      },
+      {
+        "value": "beach",
+        "label": "Beach and coast"
+      },
+      {
+        "value": "culture-heritage",
+        "label": "Culture and heritage"
+      },
+      {
+        "value": "nature-adventure",
+        "label": "Nature and adventure"
+      },
+      {
+        "value": "food-city",
+        "label": "Food and city life"
+      },
+      {
+        "value": "agricultural-community",
+        "label": "Agricultural and community tourism"
+      },
+      {
+        "value": "kenyan-coffee",
+        "label": "Kenyan coffee experiences"
+      },
+      {
+        "value": "combination",
+        "label": "A combination"
+      }
+    ]
+  },
+  "pendingPhotos": {
+    "note": "Photos the page is designed to show once supplied. Drop <id>.jpg into images/destinations/kenya/<sector>/ , run node scripts/photos.mjs, add the entry back to the section's images or coffee.gallery, then run node scripts/build-destinations.mjs.",
+    "coffee": [
+      {
+        "id": "coffee-plantation",
+        "alt": "Rows of green coffee plants growing on a hillside"
+      },
+      {
+        "id": "coffee-cherries",
+        "alt": "Ripening red coffee cherries on a branch"
+      },
+      {
+        "id": "coffee-harvest",
+        "alt": "A farmer hand-picking coffee cherries"
+      },
+      {
+        "id": "coffee-processing",
+        "alt": "Coffee beans being washed and dried after harvest"
+      },
+      {
+        "id": "coffee-roasting",
+        "alt": "Coffee beans being roasted"
+      },
+      {
+        "id": "coffee-tasting",
+        "alt": "A coffee tasting with cups laid out on a table"
+      },
+      {
+        "id": "coffee-cup",
+        "alt": "A freshly prepared cup of Kenyan coffee"
+      },
+      {
+        "id": "coffee-cafe",
+        "alt": "Customers at a coffee shop"
+      }
+    ],
+    "agricultural-tourism": "No photo yet (section renders as a clean single column)"
+  },
+  "facts": {
+    "title": "Kenya at a glance",
+    "items": [
+      [
+        "Capital",
+        "Nairobi"
+      ],
+      [
+        "Independence",
+        "12 December 1963"
+      ],
+      [
+        "Official languages",
+        "Kiswahili and English"
+      ],
+      [
+        "Population",
+        "About 55 million"
+      ],
+      [
+        "Currency",
+        "Kenyan shilling (KES)"
+      ],
+      [
+        "Motto",
+        "Harambee: let us all pull together"
+      ]
+    ],
+    "note": "A cultural introduction checked against credible sources, not a travel guide. Always confirm visa and entry rules with the official authorities before you travel."
+  },
+  "harambee": {
+    "eyebrow": "Harambee",
+    "title": "Harambee. Let us all pull together.",
+    "text": "Kenya’s national motto, and the heart of every HomeAFar gathering. It is also the spirit HomeAFar was founded on, by a Kenyan woman who carried it to Bucharest.",
+    "image": {
+      "ref": "selected/stock/sunset-celebration",
+      "widths": [
+        480,
+        800,
+        1200,
+        1600
+      ],
+      "width": 1600,
+      "height": 900,
+      "alt": "Friends with raised arms silhouetted against a sunset over water",
+      "pos": "50% 55%"
+    }
+  },
+  "gallery": {
+    "id": "gallery",
+    "nav": "Gallery",
+    "eyebrow": "Photography",
+    "title": "Kenya in pictures",
+    "intro": "Savannah, lake and coast, a few more moments from across the country.",
+    "images": [
+      {
+        "ref": "selected/stock/savanna-zebras",
+        "widths": [
+          480,
+          800,
+          1200,
+          1600
+        ],
+        "width": 1600,
+        "height": 975,
+        "alt": "A zebra standing on golden savanna grass, with acacia trees and more zebras behind",
+        "pos": "82% 60%"
+      },
+      {
+        "id": "lake-pelicans",
+        "sector": "nature-adventure",
+        "alt": "A crowd of great white pelicans gathered at the edge of a lake",
+        "pos": "50% 50%"
+      },
+      {
+        "id": "swahili-coast-dhow",
+        "sector": "culture-heritage",
+        "alt": "A lateen-sailed dhow on calm turquoise water near a tree-lined shore",
+        "pos": "30% 40%"
+      }
+    ]
+  },
+  "story": {
+    "id": "homeafar",
+    "nav": "HomeAFar",
+    "eyebrow": "Kenya and HomeAFar",
+    "title": "Where our story begins",
+    "steps": [
+      {
+        "when": "Kenya",
+        "title": "Home",
+        "text": "Murugi Njiru grows up in Kenya, where neighbours share the load and every table has room for one more."
+      },
+      {
+        "when": "November 2024",
+        "title": "A new city",
+        "text": "She moves to Romania and begins to imagine a community for Africans abroad."
+      },
+      {
+        "when": "30 August 2026",
+        "title": "Passport Picnic",
+        "text": "Kenya joins four other countries around one potluck table in Bucharest."
+      }
+    ],
+    "images": [
+      {
+        "ref": "selected/real/community-portrait",
+        "widths": [
+          480,
+          800,
+          1200
+        ],
+        "width": 1200,
+        "height": 1600,
+        "alt": "A community member with the Kenyan flag painted on her cheek, in the park",
+        "pos": "50% 30%"
+      },
+      {
+        "ref": "selected/real/passport-picnic-chalkboards",
+        "widths": [
+          480,
+          800,
+          1200,
+          1600
+        ],
+        "width": 1600,
+        "height": 1200,
+        "alt": "Six participants holding Passport Picnic chalkboards in the park",
+        "pos": "50% 50%"
+      }
+    ],
+    "series": "Kenya is the first country in our Beyond the Borders series.",
+    "cta": {
+      "title": "Know Kenya from the inside?",
+      "text": "Tell us your Kenya: a place, a dish, a memory. The best profiles are written with the people who call a country home.",
+      "primary": [
+        "Share your story",
+        "/stories-from-afar"
+      ],
+      "secondary": [
+        "All countries",
+        "/beyond-the-borders"
+      ]
+    }
+  },
+  "faq": {
+    "id": "faq",
+    "nav": "FAQ",
+    "eyebrow": "FAQ",
+    "title": "Kenya, briefly",
+    "items": [
+      [
+        "When is the best time to visit?",
+        "The dry seasons, roughly January to February and June to October, are popular for safaris. The migration in the Maasai Mara peaks from July to October."
+      ],
+      [
+        "Do I need a visa?",
+        "Most visitors apply online for an Electronic Travel Authorisation before travelling. Rules change, so always check the official government sources first."
+      ],
+      [
+        "Why did the series start with Kenya?",
+        "HomeAFar’s founder, Murugi Njiru, is Kenyan, and Kenya was one of the five countries at Passport Picnic. It felt right to begin at home."
+      ]
+    ]
+  }
+}

@@ -4,7 +4,7 @@
 
 const ROUTES = [
   '/', '/about', '/safe-landing', '/tourism-to-africa', '/protection-and-justice', '/womens-health',
-  '/events', '/stories-from-afar', '/beyond-the-borders', '/beyond-the-borders/kenya',
+  '/events', '/stories-from-afar', '/beyond-the-borders', '/tourism-to-africa/kenya',
   '/opportunities', '/get-involved', '/contact', '/privacy',
 ];
 

@@ -1,0 +1,315 @@
+{
+  "meta": {
+    "title": "Tourism to Africa — HomeAFar",
+    "description": "Discover African countries through culture, food, music, landscapes and local experiences. Starting with Kenya, our first country guide."
+  },
+  "hero": {
+    "image": {
+      "ref": "destinations/kenya/hero/kenya-savanna-sunset",
+      "widths": [
+        480,
+        800,
+        1200,
+        1600
+      ],
+      "width": 1600,
+      "height": 1068,
+      "alt": "Acacia trees silhouetted against a golden savanna sunset in Kenya",
+      "pos": "50% 62%"
+    },
+    "title": "Tourism to Africa",
+    "lead": "Discover Africa through its people, flavours, music and landscapes.",
+    "sub": "Starting with Kenya, our first country guide.",
+    "primary": [
+      "Explore Kenya",
+      "/tourism-to-africa/kenya"
+    ],
+    "secondary": [
+      "Ask us a question",
+      "/contact"
+    ]
+  },
+  "intro": {
+    "eyebrow": "A richer way to see Africa",
+    "title": "Africa is not one story",
+    "paragraphs": [
+      "Africa is not one story. It is a continent of many countries, languages and landscapes, from savannah and coast to highlands, lakes and busy cities. This page is where HomeAFar celebrates Africa as a place to visit and learn about, through its culture, food, music and landscapes.",
+      "The journey starts in Kenya. Our Kenya guide brings together the Maasai Mara, Mount Kenya, the Swahili coast, Kenyan coffee, food, music and a few words of Kiswahili, with a travel enquiry if you would like to go further. More countries follow, each once its facts are checked."
+    ],
+    "note": "We link only to reputable tourism operators, official tourism boards and local businesses."
+  },
+  "feature": {
+    "id": "kenya",
+    "eyebrow": "Our first country guide",
+    "title": "Start with Kenya",
+    "text": "Wildlife and safari, Indian Ocean beaches, mountains and lakes, Swahili heritage, food, coffee and city life, all in one guide.",
+    "images": [
+      {
+        "ref": "destinations/kenya/wildlife-safari/giraffes-savanna",
+        "widths": [
+          480,
+          800,
+          1200,
+          1600
+        ],
+        "width": 1600,
+        "height": 1067,
+        "alt": "Three giraffes standing on grassland beside a dirt track, with acacia trees behind them",
+        "pos": "50% 55%"
+      },
+      {
+        "ref": "destinations/kenya/beaches-coast/beach-huts",
+        "widths": [
+          480,
+          800,
+          1200,
+          1600
+        ],
+        "width": 1600,
+        "height": 1200,
+        "alt": "Thatched beach shelters on white sand beside the ocean, with bunting strung overhead",
+        "pos": "50% 60%"
+      },
+      {
+        "ref": "destinations/kenya/wildlife-safari/lake-nakuru-flamingos",
+        "widths": [
+          480,
+          800,
+          1200,
+          1600
+        ],
+        "width": 1600,
+        "height": 1060,
+        "alt": "A flock of flamingos taking flight above shallow lake water, with green hills behind",
+        "pos": "50% 55%"
+      }
+    ],
+    "pills": [
+      [
+        "Wildlife & safari",
+        "wildlife-safari"
+      ],
+      [
+        "Beaches & coast",
+        "beaches-coast"
+      ],
+      [
+        "Nature & adventure",
+        "nature-adventure"
+      ],
+      [
+        "Culture & heritage",
+        "culture-heritage"
+      ],
+      [
+        "Food",
+        "food-culinary"
+      ],
+      [
+        "Coffee",
+        "kenyan-coffee"
+      ],
+      [
+        "City & lifestyle",
+        "city-lifestyle"
+      ]
+    ],
+    "primary": [
+      "Explore Kenya",
+      "/tourism-to-africa/kenya"
+    ],
+    "secondary": [
+      "Plan your Kenya trip",
+      "/tourism-to-africa/kenya#enquire"
+    ]
+  },
+  "strands": {
+    "eyebrow": "What you will find here",
+    "title": "Five strands of Tourism to Africa",
+    "items": [
+      {
+        "title": "Country guides and cultural features",
+        "text": "One page for each country, bringing together its places, culture and practical context. Kenya comes first.",
+        "image": {
+          "ref": "selected/stock/nairobi-skyline",
+          "widths": [
+            480,
+            800,
+            1200,
+            1600
+          ],
+          "width": 1600,
+          "height": 1066,
+          "alt": "Nairobi skyline: the round Kenyatta International Convention Centre beside the curved blue-glass CBK Pension Towers and a grey office tower, under an overcast sky",
+          "pos": "50% 45%"
+        }
+      },
+      {
+        "title": "Heritage, food and traditional cuisine",
+        "text": "The history and the flavours behind each place, from ugali and nyama choma to pilau and a cup of chai.",
+        "image": {
+          "ref": "destinations/kenya/food-culinary/fresh-produce-market",
+          "widths": [
+            480,
+            800,
+            1200,
+            1600
+          ],
+          "width": 1600,
+          "height": 1067,
+          "alt": "Shoppers walking between market stalls piled with bananas, tomatoes and other fresh produce under a striped canopy",
+          "pos": "50% 50%"
+        }
+      },
+      {
+        "title": "Music, arts and landscapes",
+        "text": "The sounds, creative traditions and scenery that make each country distinct, from benga guitars to the Rift Valley.",
+        "image": {
+          "ref": "destinations/kenya/culture-heritage/maasai-dance",
+          "widths": [
+            480,
+            800,
+            1200,
+            1600
+          ],
+          "width": 1600,
+          "height": 1038,
+          "alt": "A group of men in red traditional dress, two leaping high in a jumping dance, under a bright blue sky",
+          "pos": "50% 45%"
+        }
+      },
+      {
+        "title": "Local experiences",
+        "text": "Locally hosted and community-led experiences, shared once we have confirmed that hosts welcome visitors.",
+        "tag": "Coming next",
+        "image": {
+          "ref": "destinations/kenya/coffee/roasted-coffee-beans",
+          "widths": [
+            480,
+            800,
+            1200,
+            1600
+          ],
+          "width": 1600,
+          "height": 2405,
+          "alt": "Close-up of roasted coffee beans glistening with water droplets",
+          "pos": "50% 50%"
+        }
+      },
+      {
+        "title": "Travel partnerships",
+        "text": "Curated experiences with partners we have checked.",
+        "tag": "Coming later",
+        "image": {
+          "ref": "destinations/kenya/beaches-coast/dhow-sailing",
+          "widths": [
+            480,
+            800,
+            1200,
+            1600
+          ],
+          "width": 1600,
+          "height": 1022,
+          "alt": "A traditional sailing dhow on blue water off a sandy shore",
+          "pos": "45% 60%"
+        }
+      }
+    ]
+  },
+  "band": {
+    "title": "Africa is not one story.",
+    "text": "Many countries, languages, flavours and sounds. We start in Kenya and travel on, one checked guide at a time.",
+    "image": {
+      "ref": "selected/stock/sunset-celebration",
+      "widths": [
+        480,
+        800,
+        1200,
+        1600
+      ],
+      "width": 1600,
+      "height": 900,
+      "alt": "Friends with raised arms silhouetted against a sunset over water",
+      "pos": "50% 55%"
+    }
+  },
+  "approach": {
+    "eyebrow": "Our approach",
+    "title": "How we will handle travel",
+    "do": {
+      "title": "What we will do",
+      "items": [
+        "Link only to reputable tourism operators and local businesses.",
+        "Celebrate culture, food, music and landscapes.",
+        "Publish country guides only after their facts are checked."
+      ]
+    },
+    "not": {
+      "title": "What we do not do yet",
+      "items": [
+        "Sell trips or take bookings.",
+        "Recommend operators we have not checked.",
+        "Promise itineraries or partnerships that do not exist."
+      ]
+    }
+  },
+  "plan": {
+    "eyebrow": "Plan a visit",
+    "title": "Official tourism information",
+    "intro": "An official tourism board, not a HomeAFar service. Check visa and entry rules with the official authorities before you travel.",
+    "link": {
+      "title": "Magical Kenya (Kenya Tourism Board)",
+      "href": "https://magicalkenya.com/",
+      "text": "Kenya’s official tourism website: destinations, safaris, the coast, culture and travel planning.",
+      "cta": "Visit website (opens in a new tab)"
+    }
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Common questions",
+    "items": [
+      [
+        "Can I book a trip through HomeAFar?",
+        "Not directly. HomeAFar is a destination discovery and enquiry point, not a tour operator. Where appropriate we introduce travellers to local partners, who explain their own availability, prices and booking terms. Travel partnerships and curated experiences are something we may build later."
+      ],
+      [
+        "Where should I start?",
+        "With Kenya, our first full country guide: wildlife, coast, culture, food and coffee, plus a travel enquiry. More countries follow one by one; subscribe to hear when each new one is published."
+      ],
+      [
+        "I know a place well. Can I contribute?",
+        "We would like to hear from you. Share your story or ask us a question and we will get back to you."
+      ]
+    ]
+  },
+  "cta": {
+    "title": "Begin the journey in Kenya",
+    "text": "Explore wildlife, coast, culture and coffee in our first country guide, then follow the series as it travels across the continent.",
+    "primary": [
+      "Explore Kenya",
+      "/tourism-to-africa/kenya"
+    ],
+    "secondary": [
+      "Subscribe for updates",
+      "/get-involved#subscribe"
+    ],
+    "also": [
+      [
+        "Beyond the Borders",
+        "/beyond-the-borders"
+      ],
+      [
+        "Events",
+        "/events"
+      ],
+      [
+        "Stories From Afar",
+        "/stories-from-afar"
+      ],
+      [
+        "Ask us a question",
+        "/contact"
+      ]
+    ]
+  }
+}

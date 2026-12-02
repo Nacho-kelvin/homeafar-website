@@ -1,6 +1,7 @@
 import { createServer } from "node:http"
 import { createRequire } from "node:module"
 import { readFile, stat } from "node:fs/promises"
+import { readFileSync } from "node:fs"
 import { extname, join, normalize } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -25,7 +26,7 @@ const types = {
 const pages = new Set([
   "/", "/about", "/contact", "/events", "/get-involved", "/opportunities",
   "/privacy", "/protection-and-justice", "/safe-landing", "/stories-from-afar",
-  "/tourism-to-africa", "/womens-health", "/beyond-the-borders", "/beyond-the-borders/kenya",
+  "/tourism-to-africa", "/womens-health", "/beyond-the-borders", "/tourism-to-africa/kenya",
 ])
 
 function fileForPath(pathname) {
@@ -80,12 +81,20 @@ async function sendNotFound(response) {
   response.end(body)
 }
 
+const vercelRedirects = JSON.parse(readFileSync(join(root, "vercel.json"), "utf8")).redirects || []
+
 createServer(async (request, response) => {
   try {
     const pathname = new URL(request.url, `http://${request.headers.host}`).pathname
     // The built client router owns the clean `/` route. Redirecting the
     // common static-file URL prevents it from interpreting `/index.html` as
     // an application route and rendering the 404 page during hydration.
+    // Mirrors the permanent redirects in vercel.json (for example the old Kenya profile URL).
+    const moved = vercelRedirects.find((r) => r.source === pathname)
+    if (moved) {
+      response.writeHead(moved.permanent ? 308 : 307, { Location: moved.destination })
+      return response.end()
+    }
     if (pathname === "/index.html") {
       response.writeHead(308, { Location: "/" })
       response.end()

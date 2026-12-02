@@ -18,7 +18,7 @@ const exists = (p) => existsSync(join(root, p.replace(/^\/+/, "")))
 const ROUTES = [
   "/", "/about", "/contact", "/events", "/get-involved", "/opportunities", "/privacy",
   "/protection-and-justice", "/safe-landing", "/stories-from-afar", "/tourism-to-africa",
-  "/womens-health", "/beyond-the-borders", "/beyond-the-borders/kenya",
+  "/womens-health", "/beyond-the-borders", "/tourism-to-africa/kenya",
 ]
 const fileForRoute = (r) => (r === "/" ? "index.html" : `${r.slice(1)}.html`)
 const pageFiles = ROUTES.map(fileForRoute)
@@ -109,7 +109,7 @@ test("CSS url() references resolve", () => {
 })
 
 test("legacy font fallbacks are removed and the IndexNow key is public", () => {
-  const css = read("assets/index-fast4.css")
+  const css = read("assets/index-fast5.css")
   assert.doesNotMatch(css, /\.woff\)|cyrillic|vietnamese/)
   assert.ok(!exists("assets/quicksand-vietnamese-400-normal-cyvzrxrj.woff2"))
   const keyFile = read("1546e35541a34403b8dd38cdd84ddf4c.txt").trim()
@@ -197,16 +197,54 @@ test("approved founder story is on About exactly once, in full, ending with the 
   for (const f of pageFiles.filter((p) => p !== "about.html")) assert.ok(!read(f).includes(paras[0]), `${f}: story repeated`)
 })
 
-test("Kenya profile shows the Nairobi skyline, responsive, with all sizes on disk", () => {
-  const k = read("beyond-the-borders/kenya.html")
-  const fig = k.match(/<figure class="fig r32 wide-fig"><img [^>]*>/)
-  assert.ok(fig, "skyline figure present in prerendered HTML")
-  assert.match(fig[0], /srcSet="[^"]*nairobi-skyline-480\.webp 480w[^"]*2400w"/)
+test("the Nairobi skyline on the Kenya page is responsive, with all sizes on disk", () => {
+  const k = read("tourism-to-africa/kenya.html")
+  const fig = k.match(/<img [^>]*nairobi-skyline-1200\.webp[^>]*>/)
+  assert.ok(fig, "skyline photo present in the prerendered Kenya page")
+  assert.match(fig[0], /srcset="[^"]*nairobi-skyline-480\.webp 480w[^"]*1600w"/)
   assert.match(fig[0], /sizes="[^"]+"/)
   assert.match(fig[0], /alt="Nairobi skyline[^"]{20,}"/)
-  for (const w of [480, 800, 1200, 1600, 2400]) {
+  assert.match(fig[0], /width="\d+" height="\d+"/)
+  for (const w of [480, 800, 1200, 1600]) {
     assert.ok(exists(`images/selected/stock/nairobi-skyline-${w}.webp`), `missing nairobi-skyline-${w}.webp`)
     assert.ok(statSync(join(root, `images/selected/stock/nairobi-skyline-${w}.webp`)).size < 300 * 1024, `nairobi-skyline-${w}.webp is not web-optimised`)
+  }
+})
+
+test("there is exactly one Kenya page: the old profile URL is gone and redirects permanently", () => {
+  assert.ok(!exists("beyond-the-borders/kenya.html"), "the old Kenya profile page must not be deployed as a duplicate")
+  const v = JSON.parse(read("vercel.json"))
+  for (const source of ["/beyond-the-borders/kenya", "/beyond-the-borders/kenya.html"]) {
+    const r = v.redirects.find((x) => x.source === source)
+    assert.ok(r, `${source} needs a redirect`)
+    assert.equal(r.destination, "/tourism-to-africa/kenya")
+    assert.equal(r.permanent, true)
+  }
+  const kenya = read("tourism-to-africa/kenya.html")
+  assert.equal((kenya.match(/<link rel="canonical"/g) || []).length, 1)
+  assert.match(kenya, /<link rel="canonical" href="https:\/\/[^"]+\/tourism-to-africa\/kenya"/)
+  const seo = read("api/seo.js")
+  assert.ok(!seo.includes("/beyond-the-borders/kenya"), "sitemap must not list the redirected URL")
+  assert.ok(seo.includes("/tourism-to-africa/kenya"))
+  assert.ok(!read("scripts/submit-indexing.mjs").includes("/beyond-the-borders/kenya"))
+  for (const f of [...pageFiles, "404.html"]) assert.ok(!read(f).includes("/beyond-the-borders/kenya"), `${f}: still links to the old Kenya URL`)
+  assert.ok(!read("assets/index-cms8-20261201.js").match(/["'`]\/beyond-the-borders\/kenya["'`]/), "the app still routes or links to the old Kenya URL")
+})
+
+test("the unified Kenya page carries both pages' content", () => {
+  const k = read("tourism-to-africa/kenya.html")
+  for (const id of ["explore", "harambee", "wildlife-safari", "beaches-coast", "nature-adventure", "culture-heritage", "food-culinary", "agricultural-tourism", "kenyan-coffee", "city-lifestyle", "gallery", "language", "homeafar", "faq", "why-visit", "enquire"]) {
+    assert.match(k, new RegExp(`<section[^>]* id="${id}"`), `missing section #${id}`)
+  }
+  for (const text of ["Kenya at a glance", "12 December 1963", "Harambee. Let us all pull together.", "5,199 m", "gengetone", "Sheng", "Hakuna matata", "Where our story begins", "Murugi Njiru", "Do I need a visa?", "Know Kenya from the inside?", "Travel enquiry"]) {
+    assert.ok(k.includes(text), `missing content: ${text}`)
+  }
+  assert.match(k, /action="\/api\/forms"/)
+  assert.equal((k.match(/<h1[ >]/g) || []).length, 1)
+  for (const img of k.match(/<img\b[^>]*>/g)) {
+    if (/\/images\/brand\//.test(img)) continue
+    assert.match(img, /alt="[^"]{8,}"/, `photo without meaningful alt: ${img.slice(0, 90)}`)
+    assert.match(img, /width="\d+" height="\d+"/, `photo without dimensions: ${img.slice(0, 90)}`)
   }
 })
 
@@ -220,7 +258,7 @@ test("hero images use browser priority without stale responsive preload hints", 
 })
 
 test("public pages defer non-hero photos and preload only critical fonts", () => {
-  for (const f of [...pageFiles, "404.html", "beyond-the-borders/kenya.html"]) {
+  for (const f of [...pageFiles, "404.html"]) {
     const html = read(f)
     for (const tag of html.match(/<img\b[^>]*>/g) || []) {
       if (/class="hero-img"/.test(tag) || /\/images\/brand\//.test(tag)) continue
@@ -329,10 +367,10 @@ test("form API behaves correctly", async (t) => {
 })
 
 test("public forms submit to the canonical API endpoint", () => {
-  assert.match(read("assets/index-cms4-20261124.js"), /fetch\("\/api\/forms"/, "the browser must post forms directly to /api/forms")
-  assert.doesNotMatch(read("assets/index-cms4-20261124.js"), /fetch\("\/__forms\.html"/, "the browser must not depend on the legacy form rewrite")
-  assert.doesNotMatch(read("assets/index-cms4-20261124.js"), /Ei\.hasChildNodes\(\)\?sd/, "the app must not hydrate mismatched prerendered markup")
-  const bundle = "assets/index-cms4-20261124.js"
+  assert.match(read("assets/index-cms8-20261201.js"), /fetch\("\/api\/forms"/, "the browser must post forms directly to /api/forms")
+  assert.doesNotMatch(read("assets/index-cms8-20261201.js"), /fetch\("\/__forms\.html"/, "the browser must not depend on the legacy form rewrite")
+  assert.doesNotMatch(read("assets/index-cms8-20261201.js"), /Ei\.hasChildNodes\(\)\?sd/, "the app must not hydrate mismatched prerendered markup")
+  const bundle = "assets/index-cms8-20261201.js"
   assert.doesNotMatch(read(bundle), /p\.get\("website"\)/, `${bundle}: mobile autofill must not trigger the submission honeypot bypass`)
   assert.doesNotMatch(read(bundle), /name:"website"/, `${bundle}: the submission form must not expose a website honeypot`)
 })
@@ -420,4 +458,84 @@ test("/api/listings falls back to listings.json when Supabase is not configured"
   assert.deepEqual(Object.keys(out).sort(), ["events", "opportunities"])
   if (keep.u) process.env.SUPABASE_URL = keep.u
   if (keep.k) process.env.SUPABASE_ANON_KEY = keep.k
+})
+
+// ---- destination pages (/tourism-to-africa/<country>) ----------------------------------------------------
+const destDir = join(root, "data", "destinations")
+const destinations = readdirSync(destDir).filter((f) => f.endsWith(".json") && !f.startsWith("_")).map((f) => f.replace(/\.json$/, ""))
+
+test("every destination has a generated page, listed in the routes", () => {
+  assert.ok(destinations.length > 0)
+  for (const d of destinations) {
+    assert.ok(exists(`tourism-to-africa/${d}.html`), `${d}: run node scripts/build-destinations.mjs`)
+    assert.ok(ROUTES.includes(`/tourism-to-africa/${d}`), `${d}: add the route to the test and api/seo.js lists`)
+  }
+})
+
+test("destination pages: every image has dimensions, only the hero is eager, and sizes are responsive", () => {
+  for (const d of destinations) {
+    const html = read(`tourism-to-africa/${d}.html`)
+    for (const tag of html.match(/<img\b[^>]*>/g) || []) {
+      if (/\/images\/brand\//.test(tag)) continue
+      assert.match(tag, /\bwidth="\d+"/, `${d}: image needs width to prevent layout shift`)
+      assert.match(tag, /\bheight="\d+"/, `${d}: image needs height to prevent layout shift`)
+      assert.match(tag, /\bsrcset="[^"]+"/, `${d}: image needs a responsive srcset`)
+      if (!/class="hero-img"/.test(tag)) assert.match(tag, /\bloading="lazy"/, `${d}: only the hero image may load eagerly`)
+    }
+    assert.equal((html.match(/class="hero-img"/g) || []).length, 1, `${d}: exactly one hero image`)
+  }
+})
+
+test("destination pages: enquiry form has every required field and posts to the real endpoint", () => {
+  for (const d of destinations) {
+    const html = read(`tourism-to-africa/${d}.html`)
+    for (const name of ["name", "email", "country", "date_from", "date_to", "adults", "children", "destinations", "experiences", "budget", "details", "consent"]) {
+      assert.match(html, new RegExp(`name="${name}"`), `${d}: form field ${name}`)
+    }
+    assert.match(html, /<input[^>]+name="consent"[^>]+required/, `${d}: consent must be required`)
+    assert.doesNotMatch(html, /name="consent"[^>]*checked/, `${d}: consent must start unchecked`)
+    assert.match(html, /href="\/privacy"/, `${d}: consent links to the privacy notice`)
+    const js = html.match(/<script defer src="(\/assets\/destination-[a-f0-9]+\.js)"/)
+    assert.ok(js && exists(js[1]), `${d}: page script exists`)
+    const src = read(js[1])
+    assert.match(src, /fetch\('\/api\/forms'/, `${d}: form must post to /api/forms`)
+    assert.doesNotMatch(src, /name=website|set\('website'/, `${d}: no website honeypot (mobile autofill)`)
+  }
+})
+
+test("destination pages: no partner names, prices or guarantees in public copy; only first-party scripts", () => {
+  for (const d of destinations) {
+    const html = read(`tourism-to-africa/${d}.html`)
+    const publicCopy = html.replace(/<form[\s\S]*?<\/form>/, "").replace(/<script[\s\S]*?<\/script>/g, "")
+    assert.doesNotMatch(publicCopy, /[€$£]\s?\d|\bUSD\b|\bper night\b|\bfrom \d/i, `${d}: no prices outside the optional budget field`)
+    assert.doesNotMatch(publicCopy, /guaranteed sightings?|guarantee[sd]? (to see|wildlife|migration)/i, `${d}: no wildlife guarantees`)
+    for (const m of html.matchAll(/<script[^>]+src="([^"]+)"/g)) assert.ok(m[1].startsWith("/"), `${d}: external script ${m[1]}`)
+  }
+})
+
+test("destination assets are content-hashed and no stale copies remain", () => {
+  for (const ext of ["css", "js"]) {
+    const files = readdirSync(join(root, "assets")).filter((f) => f.startsWith("destination-") && f.endsWith(`.${ext}`))
+    assert.equal(files.length, 1, `exactly one current destination .${ext}: ${files.join(", ")}`)
+  }
+})
+
+test("Tourism to Africa hub is a generated static page with five photo strands and no status badges on live guides", () => {
+  const h = read("tourism-to-africa.html")
+  assert.equal((h.match(/<h1[ >]/g) || []).length, 1)
+  assert.equal((h.match(/<link rel="canonical"/g) || []).length, 1)
+  assert.match(h, /<link rel="canonical" href="https:\/\/[^"]+\/tourism-to-africa"/)
+  assert.ok(!h.includes("Kenya live"), "the Kenya live badges were removed")
+  for (const t of ["Five strands of Tourism to Africa", "Country guides and cultural features", "Heritage, food and traditional cuisine", "Music, arts and landscapes", "Local experiences", "Travel partnerships", "Start with Kenya", "Official tourism information", "Can I book a trip through HomeAFar?"]) assert.ok(h.includes(t), `missing: ${t}`)
+  assert.equal((h.match(/class="hub-card"/g) || []).length, 5)
+  assert.match(h, /href="\/tourism-to-africa\/kenya"/)
+  assert.match(h, /href="\/tourism-to-africa\/kenya#enquire"/)
+  for (const img of h.match(/<img\b[^>]*>/g)) {
+    if (/\/images\/brand\//.test(img)) continue
+    assert.match(img, /alt="[^"]{8,}"/, `photo without meaningful alt: ${img.slice(0, 80)}`)
+    assert.match(img, /width="\d+" height="\d+"/, `photo without dimensions: ${img.slice(0, 80)}`)
+    for (const m of img.matchAll(/\/images\/[^"\s,]+\.webp/g)) assert.ok(exists(m[0]), `missing image file ${m[0]}`)
+  }
+  const bundle = read("assets/index-cms8-20261201.js")
+  assert.match(bundle, /path:"\/tourism-to-africa",element:u\.jsx\(Kx,\{\}\)/, "client-side links must load the static hub page")
 })

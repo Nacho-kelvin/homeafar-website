@@ -37,6 +37,16 @@
   ],
   "redirects": [
     {
+      "source": "/beyond-the-borders/kenya",
+      "destination": "/tourism-to-africa/kenya",
+      "permanent": true
+    },
+    {
+      "source": "/beyond-the-borders/kenya.html",
+      "destination": "/tourism-to-africa/kenya",
+      "permanent": true
+    },
+    {
       "source": "/index.html",
       "destination": "/",
       "permanent": true

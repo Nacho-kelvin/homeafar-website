@@ -10,7 +10,7 @@ const routes = [
   "/events",
   "/stories-from-afar",
   "/beyond-the-borders",
-  "/beyond-the-borders/kenya",
+  "/tourism-to-africa/kenya",
   "/opportunities",
   "/get-involved",
   "/contact",

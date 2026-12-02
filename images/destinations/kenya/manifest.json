@@ -1,0 +1,156 @@
+{
+  "beach-huts": {
+    "sector": "beaches-coast",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 4624,
+    "height": 3468
+  },
+  "dhow-sailing": {
+    "sector": "beaches-coast",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 3409,
+    "height": 2177
+  },
+  "city-skyline": {
+    "sector": "city-lifestyle",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 4000,
+    "height": 6016
+  },
+  "roasted-coffee-beans": {
+    "sector": "coffee",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 1714,
+    "height": 2576
+  },
+  "swahili-coast-dhow": {
+    "sector": "culture-heritage",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 3024,
+    "height": 3780
+  },
+  "fresh-produce-market": {
+    "sector": "food-culinary",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 3748,
+    "height": 2500
+  },
+  "kenya-savanna-sunset": {
+    "sector": "hero",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 4910,
+    "height": 3278
+  },
+  "lake-hippos": {
+    "sector": "nature-adventure",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 4928,
+    "height": 3264
+  },
+  "lake-pelicans": {
+    "sector": "nature-adventure",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 4928,
+    "height": 3264
+  },
+  "sunset-plains": {
+    "sector": "why-visit",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 6000,
+    "height": 4001
+  },
+  "giraffes-savanna": {
+    "sector": "wildlife-safari",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 6000,
+    "height": 4000
+  },
+  "lake-nakuru-flamingos": {
+    "sector": "wildlife-safari",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 4928,
+    "height": 3264
+  },
+  "plains-peaks": {
+    "sector": "nature-adventure",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 5680,
+    "height": 3195
+  },
+  "maasai-dance": {
+    "sector": "culture-heritage",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ],
+    "width": 4032,
+    "height": 2616
+  }
+}

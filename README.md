@@ -7,12 +7,13 @@ borders, starting from Romania and Eastern Europe. Delivered by Nechtech Solutio
 
 A ready-to-deploy static website: prerendered HTML pages, the site's JavaScript and CSS, optimised photos,
 and Vercel serverless functions for form submissions, public listings and SEO. The optional admin dashboard
-uses Supabase Auth and a Supabase database. There is no build step.
+uses Supabase Auth and a Supabase database. There is no build step for the main pages; the Kenya page is regenerated with `node scripts/build-destinations.mjs`.
 
 | Path | What it is |
 | --- | --- |
-| `*.html`, `beyond-the-borders/` | The pages (Home, About, Safe Landing, Tourism, Protection & Justice, Women's Health, Events, Stories, Beyond the Borders, Opportunities, Get Involved, Contact, Privacy, 404) |
-| `assets/index-fast4.css` | The site stylesheet (colours, typography, layout, responsive rules) |
+| `*.html`, `tourism-to-africa/` | The pages (Home, About, Safe Landing, Tourism, Protection & Justice, Women's Health, Events, Stories, Beyond the Borders, Opportunities, Get Involved, Contact, Privacy, 404) and the Kenya destination page |
+| `data/destinations/kenya.json`, `scripts/build-destinations.mjs`, `site-src/destinations/` | Source of the one Kenya page (`/tourism-to-africa/kenya`). Edit the JSON, CSS or JS, then run `node scripts/build-destinations.mjs kenya`. `/beyond-the-borders/kenya` was merged into it and redirects permanently (see `vercel.json`) |
+| `assets/index-fast5.css` | The site stylesheet (colours, typography, layout, responsive rules) |
 | `assets/*.js`, fonts | Compiled site code and self-hosted fonts |
 | `images/` | Photos as WebP, four widths each (480, 800, 1200, 1600 px) |
 | `api/forms.js` | Form email endpoint |
@@ -22,7 +23,7 @@ uses Supabase Auth and a Supabase database. There is no build step.
 | `scripts/`, `dev-server.mjs` | Local preview server, tests and the site-address tool |
 
 Page text and components are compiled into the JavaScript files and the prerendered HTML. Changing wording
-or layout in depth needs the original React source project; styling can be changed in `assets/index-fast4.css`.
+or layout in depth needs the original React source project; styling can be changed in `assets/index-fast5.css`.
 
 Page heroes: on phones (up to 699px) every page hero is the same full-width photo at 80svh (clamped 520 to 820px) with the breadcrumb, badge, title and intro over a dark gradient. Look for "Phone hero patterns" in the stylesheet; the focal point of each photo on phones is set there as `.hero .hero-img[src*="name"]{object-position:...}`.
 
@@ -55,7 +56,7 @@ at real files; no secrets are committed; the admin app is routed and protected f
 behaves correctly (validation, honeypot, missing key, provider failure and timeout, cross-site posts) against a stubbed
 Resend.
 
-There is no build command, so there is no `npm run build`.
+There is no `npm run build`. Re-run `node scripts/build-destinations.mjs` after changing the Kenya data, photos or styles.
 
 ## Deploy to Vercel
 
@@ -124,7 +125,7 @@ npm test
 
 ## Responsive layout notes
 
-Phone layouts (up to 699px) are defined in `assets/index-fast4.css`; tablet and desktop use the overlay hero and
+Phone layouts (up to 699px) are defined in `assets/index-fast5.css`; tablet and desktop use the overlay hero and
 are unchanged.
 
 - **Home hero** (`.hero-full`): photo behind the text, sized to fill the screen below the sticky header
@@ -146,12 +147,34 @@ are unchanged.
 - The live site was recently checked at 320, 390, 768 and 1440px across all 14 public content routes. See
   `docs/client-ready-audit.md` for current status and remaining launch items.
 
+## Destination pages (Kenya now, other countries later)
+
+`/tourism-to-africa/<country>` pages are generated, not hand-written:
+
+- Content: `data/destinations/<country>.json` (shared enquiry wording and country list: `_shared.json`).
+- Look and behaviour: `site-src/destinations/destination.css` and `destination.js`.
+- Photos: put originals in `photo-sources/<country>/<sector>/<name>.jpg`, then run
+  `npm install --no-save sharp` and `node scripts/photos.mjs <country> --build`. That writes the WebP sizes to
+  `images/destinations/<country>/<sector>/` and rebuilds the page. A photo named after a place (for example
+  `maasai-mara.jpg` in `wildlife-safari/`) appears on that place's card automatically; a missing photo shows a
+  brand-coloured panel, never a broken image. `photo-sources/` is not committed or deployed.
+- Rebuild only the pages: `node scripts/build-destinations.mjs`. Commit the regenerated HTML and `assets/destination-*`.
+- New country: copy `kenya.json` to `<country>.json`, edit it, add the route to `api/seo.js`, `dev-server.mjs` and
+  `scripts/check.test.mjs`, add photos, build.
+- Enquiries use the existing `/api/forms` endpoint (kind `contact`, category "<Country> travel enquiry").
+
 ## Photo credits
 
 - Tourism, Kenya and homepage tourism photo (zebras on the savanna): Ron Dauphin, via Unsplash
   (free to use under the Unsplash licence; credit is appreciated but not required).
 - Nairobi skyline (Kenya profile): supplied photo, file name `tedd_-m-Aj0e0VEnkns-unsplash`, so credited to
   "Tedd M" via Unsplash. Please confirm the photographer name before launch.
+
+- Kenya destination page (`/tourism-to-africa/kenya`), all via Unsplash: Fre Sonneveld (hero sunset),
+  Julie Wolpers (giraffes), Bibhash Polygon Cafe Banerjee (flamingos, hippos, pelicans), Mary Anne Kimani (beach),
+  Stanislav Lvovsky and Harshil Gudka (dhows), Photos by Beks (market), Joecalih (city skyline), Selin Karahan
+  (sunset plains), Mona Jain (coffee beans). Photographer names come from the file names; please confirm them, and
+  that each photo really shows what its caption says, before launch.
 
 
 ## Admin dashboard
