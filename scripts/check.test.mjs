@@ -184,6 +184,36 @@ test("tagline is spelled one way everywhere and the founder story is told once",
   assert.ok(!/She came to believe that home is also the belonging/.test(body("index.html")), "home page must not retell the story")
 })
 
+test("active page chunks use the same React runtime", () => {
+  const activeBundle = "index-cms-reactfix-20261204.js"
+  const staleBundles = /index-cms8-20261201\.js|index-cms-498d98c4-20261203\.js/
+  let appPages = 0
+  for (const f of [...pageFiles, "404.html"]) {
+    const entrypoint = read(f).match(/<script type="module" crossorigin src="\/assets\/(index-cms[^"]+\.js)"/)?.[1]
+    if (!entrypoint) continue
+    appPages++
+    assert.equal(entrypoint, activeBundle, `${f}: active bundle`)
+  }
+  assert.ok(appPages > 0, "expected public app pages to have an entrypoint")
+
+  const visited = new Set()
+  const visit = (file) => {
+    if (visited.has(file)) return
+    visited.add(file)
+    const source = read(`assets/${file}`)
+    assert.doesNotMatch(source, staleBundles, `${file}: stale app runtime`)
+    for (const match of source.matchAll(/(?:from\s*|import\s*\()\s*["']\.\/(index-cms[^"']+\.js)["']/g)) {
+      assert.equal(match[1], activeBundle, `${file}: all chunks must share the active app runtime`)
+    }
+    for (const match of source.matchAll(/(?:from\s*|import\s*\()\s*["']\.\/([^"']+\.js)["']/g)) {
+      if (match[1] === file) continue
+      assert.ok(exists(`assets/${match[1]}`), `${file}: missing imported chunk ${match[1]}`)
+      visit(match[1])
+    }
+  }
+  visit(activeBundle)
+})
+
 test("concise founder story is on About exactly once, ending with the tagline", () => {
   const about = read("about.html")
   const indexFile = about.match(/src="\/assets\/(index-[^"]+\.js)"/)?.[1]
