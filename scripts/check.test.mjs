@@ -184,16 +184,22 @@ test("tagline is spelled one way everywhere and the founder story is told once",
   assert.ok(!/She came to believe that home is also the belonging/.test(body("index.html")), "home page must not retell the story")
 })
 
-test("approved founder story is on About exactly once, in full, ending with the tagline", () => {
+test("concise founder story is on About exactly once, ending with the tagline", () => {
   const about = read("about.html")
-  const aboutJs = read(readdirSync(join(root, "assets")).map((n) => `assets/${n}`).find((n) => /assets\/about-[^.]+\.js$/.test(n)))
+  const indexFile = about.match(/src="\/assets\/(index-[^"]+\.js)"/)?.[1]
+  assert.ok(indexFile, "active app bundle is referenced in about.html")
+  const indexJs = read(`assets/${indexFile}`)
+  const aboutFile = indexJs.match(/import\("\.\/(about-[^"]+\.js)"\)/)?.[1]
+  assert.ok(aboutFile, "active About bundle is imported by the app")
+  const aboutJs = read(`assets/${aboutFile}`)
   const paras = read("scripts/founder-story.txt").split("\n").map((l) => l.trim()).filter(Boolean)
-  assert.equal(paras.length, 11)
+  assert.equal(paras.length, 2)
   for (const p of paras) {
     assert.equal(about.split(`<p>${p}</p>`).length - 1, 1, `story paragraph missing or repeated in about.html: ${p.slice(0, 40)}`)
     assert.ok(aboutJs.includes(JSON.stringify(p)), `story paragraph missing from About script: ${p.slice(0, 40)}`)
   }
-  assert.ok(about.indexOf(paras[10]) < about.indexOf('<p class="story-close">Home is wherever we find each other.</p>'))
+  assert.ok(about.indexOf(paras[1]) < about.indexOf('<p class="story-close">Home is wherever we find each other.</p>'))
+  assert.ok(!/journey beyond her home country|Moving to Romania introduced her/.test(about), "personal travel details should not appear in the story")
   for (const f of pageFiles.filter((p) => p !== "about.html")) assert.ok(!read(f).includes(paras[0]), `${f}: story repeated`)
 })
 
